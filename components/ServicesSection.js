@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { addInquiryTopic } from '@/lib/inquiryTopics';
 
@@ -107,15 +107,46 @@ const SERVICE_GROUPS = {
 
 export default function ServicesSection() {
   const [groupKey, setGroupKey] = useState('academy');
-  const currentGroup = SERVICE_GROUPS[groupKey];
-  const [activeId, setActiveId] = useState(currentGroup.items[0].id);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [liveStep, setLiveStep] = useState(0);
+  const manualOverrideUntil = useRef(0);
 
-  const activeItem =
-    currentGroup.items.find((item) => item.id === activeId) || currentGroup.items[0];
+  const currentGroup = SERVICE_GROUPS[groupKey];
+  const activeItem = currentGroup.items[activeIndex] || currentGroup.items[0];
+
+  // Scrub active service item & internal step strictly with scroll position
+  useEffect(() => {
+    const onScrub = (event) => {
+      if (event.detail?.id !== 'academy') return;
+      const p = event.detail.progress || 0;
+      const itemCount = SERVICE_GROUPS[groupKey].items.length;
+
+      if (Date.now() > manualOverrideUntil.current && window.innerWidth > 1040) {
+        const nextIdx = Math.min(itemCount - 1, Math.floor(p * itemCount));
+        setActiveIndex(nextIdx);
+      }
+
+      // Within each item's quarter of scroll, scrub through its 3 internal steps
+      const slice = (p * itemCount) % 1;
+      const stepIdx = Math.min(2, Math.floor(slice * 3));
+      setLiveStep(stepIdx);
+    };
+
+    window.addEventListener('smartworklab:scrub', onScrub);
+    return () => window.removeEventListener('smartworklab:scrub', onScrub);
+  }, [groupKey]);
 
   const switchGroup = (nextKey) => {
+    manualOverrideUntil.current = Date.now() + 2500;
     setGroupKey(nextKey);
-    setActiveId(SERVICE_GROUPS[nextKey].items[0].id);
+    setActiveIndex(0);
+    setLiveStep(0);
+  };
+
+  const selectItem = (idx) => {
+    manualOverrideUntil.current = Date.now() + 3000;
+    setActiveIndex(idx);
+    setLiveStep(0);
   };
 
   const handleInquire = (title) => {
@@ -125,95 +156,106 @@ export default function ServicesSection() {
   };
 
   return (
-    <section className="c-split-section" id="academy" aria-labelledby="service-menu-title">
+    <section
+      className="c-split-track"
+      id="academy"
+      data-scrub-track="academy"
+      aria-labelledby="service-menu-title"
+    >
       <span id="consulting" className="sr-only" aria-hidden="true" />
-      <div className="container">
-        <div className="c-split-grid">
-          <div data-reveal>
-            <span className="c-eyebrow">PRACTICE · ACADEMY &amp; CONSULTING</span>
-            <h2 className="c-title" id="service-menu-title">
-              업무의 흐름을<br />단정하게 바꿉니다
-            </h2>
+      <div className="c-split-sticky">
+        <div className="container">
+          <div className="c-split-grid">
+            <div data-reveal>
+              <span className="c-eyebrow">PRACTICE · SCROLL TO EXPLORE</span>
+              <h2 className="c-title" id="service-menu-title">
+                업무의 흐름을<br />단정하게 바꿉니다
+              </h2>
 
-            <div className="c-split-tabs" role="tablist" aria-label="서비스 영역 선택">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={groupKey === 'academy'}
-                className={groupKey === 'academy' ? 'is-active' : ''}
-                onClick={() => switchGroup('academy')}
-              >
-                교육 · 워크숍 (4)
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={groupKey === 'consulting'}
-                className={groupKey === 'consulting' ? 'is-active' : ''}
-                onClick={() => switchGroup('consulting')}
-              >
-                컨설팅 · 구축 (4)
-              </button>
-            </div>
-
-            <div className="c-accordion" role="list">
-              {currentGroup.items.map((item) => {
-                const isOpen = activeItem.id === item.id;
-                return (
-                  <article
-                    className={`c-acc-item${isOpen ? ' is-open' : ''}`}
-                    id={item.id}
-                    key={item.id}
-                  >
-                    <button
-                      type="button"
-                      className="c-acc-trigger"
-                      aria-expanded={isOpen}
-                      onClick={() => setActiveId(item.id)}
-                    >
-                      <span className="c-acc-title">{item.title}</span>
-                      <span className="c-acc-format">{item.format}</span>
-                    </button>
-
-                    {isOpen && (
-                      <div className="c-acc-body">
-                        <p>{item.description}</p>
-                        <a
-                          className="c-pill-btn c-pill-btn--small"
-                          href="#contact"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handleInquire(item.title);
-                          }}
-                        >
-                          이 주제로 문의하기 <ArrowRight size={14} aria-hidden="true" />
-                        </a>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Right Sticky 3D Tilted Preview Mockup (toss.im #assets pattern) */}
-          <div className="c-sticky-stage" data-reveal aria-live="polite">
-            <div className="c-mockup-3d">
-              <div className="c-m3d-top">
-                <span className="c-m3d-pill">{currentGroup.label}</span>
-                <span>{activeItem.format}</span>
+              <div className="c-split-tabs" role="tablist" aria-label="서비스 영역 선택">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={groupKey === 'academy'}
+                  className={groupKey === 'academy' ? 'is-active' : ''}
+                  onClick={() => switchGroup('academy')}
+                >
+                  교육 · 워크숍 (4)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={groupKey === 'consulting'}
+                  className={groupKey === 'consulting' ? 'is-active' : ''}
+                  onClick={() => switchGroup('consulting')}
+                >
+                  컨설팅 · 구축 (4)
+                </button>
               </div>
-              <h3 className="c-m3d-title">{activeItem.title}</h3>
-              <p className="c-m3d-desc">{activeItem.description}</p>
 
-              <ul className="c-m3d-steps">
-                {activeItem.previewSteps.map(([label, step]) => (
-                  <li className="c-m3d-step" key={step}>
-                    <span>{label}</span>
-                    <span>{step}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="c-accordion" role="list">
+                {currentGroup.items.map((item, idx) => {
+                  const isOpen = activeIndex === idx;
+                  return (
+                    <article
+                      className={`c-acc-item${isOpen ? ' is-open' : ''}`}
+                      id={item.id}
+                      key={item.id}
+                    >
+                      <button
+                        type="button"
+                        className="c-acc-trigger"
+                        aria-expanded={isOpen}
+                        onClick={() => selectItem(idx)}
+                      >
+                        <span className="c-acc-title">{item.title}</span>
+                        <span className="c-acc-format">{item.format}</span>
+                      </button>
+
+                      {isOpen && (
+                        <div className="c-acc-body">
+                          <p>{item.description}</p>
+                          <a
+                            className="c-pill-btn c-pill-btn--small"
+                            href="#contact"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleInquire(item.title);
+                            }}
+                          >
+                            이 주제로 문의하기 <ArrowRight size={14} aria-hidden="true" />
+                          </a>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right Sticky 3D Preview Scrubbed 1:1 by Scroll */}
+            <div className="c-sticky-stage" data-reveal aria-live="polite">
+              <div className="c-mockup-3d">
+                <div className="c-m3d-top">
+                  <span className="c-m3d-pill">{currentGroup.label}</span>
+                  <span>{activeItem.format}</span>
+                </div>
+                <h3 className="c-m3d-title">{activeItem.title}</h3>
+                <p className="c-m3d-desc">{activeItem.description}</p>
+
+                <ul className="c-m3d-steps">
+                  {activeItem.previewSteps.map(([label, step], idx) => (
+                    <li className={`c-m3d-step${idx === liveStep ? ' is-live' : ''}`} key={step}>
+                      <span>{label}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="c-m3d-progress" aria-hidden="true">
+                  <div className="c-m3d-progress__fill" />
+                </div>
+              </div>
             </div>
           </div>
         </div>

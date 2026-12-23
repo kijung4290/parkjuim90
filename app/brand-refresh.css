@@ -2186,3 +2186,625 @@
     gap: 8px;
   }
 }
+
+/* ==========================================================================
+   SCROLL-SCRUBBED CINEMA LAYER — 1:1 Scroll-Driven Playback (toss.im style)
+   Every visual scrubs forward on scroll-down and rewinds cleanly on scroll-up,
+   driven smoothly by --p (0..1) and --pass (0..1) from SectionRail.
+   ========================================================================== */
+
+/* 1. Hero 3-Chapter Scroll-Scrubbed Cinema Portal (#intro) */
+.public-site .c-portal-track {
+  position: relative;
+  height: 290vh;
+  padding-top: 62px;
+  background: var(--bg);
+}
+
+.public-site .c-portal-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Expand smoothly from inset frame to full-bleed (p: 0 -> 0.22), then gently contract at end (0.86 -> 1) */
+  padding: calc(18px * (1 - min(1, var(--p, 0) * 4.5)) + 16px * max(0, (var(--p, 0) - 0.86) / 0.14));
+}
+
+.public-site .c-portal-frame {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 82px * (1 - min(1, var(--p, 0) * 4.5)) - 36px * max(0, (var(--p, 0) - 0.86) / 0.14));
+  max-height: 100vh;
+  border-radius: calc(28px * (1 - min(1, var(--p, 0) * 4.5)) + 28px * max(0, (var(--p, 0) - 0.86) / 0.14));
+  overflow: hidden;
+  background: #0d0e10;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-shadow: 0 24px 64px rgba(17, 17, 16, 0.14);
+}
+
+.public-site .c-reel-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0d0e10;
+}
+
+.public-site .c-reel-layer {
+  position: absolute;
+  inset: 0;
+  will-change: opacity, transform;
+}
+
+/* Scene 1: visible 0.00 -> 0.42, fades out 0.30 -> 0.42, camera pushes in on scroll */
+.public-site .c-reel-layer--0 {
+  opacity: clamp(0, calc(1 - (var(--p, 0) - 0.28) / 0.14), 1);
+}
+
+.public-site .c-reel-layer--0 .c-reel-media {
+  transform: scale(calc(1.02 + min(0.45, var(--p, 0)) * 0.34)) translate3d(calc(var(--p, 0) * -2.6%), calc(var(--p, 0) * -1.4%), 0);
+}
+
+/* Scene 2: fades in 0.28 -> 0.42, fades out 0.64 -> 0.76, camera pans right-to-left on scroll */
+.public-site .c-reel-layer--1 {
+  opacity: min(
+    clamp(0, calc((var(--p, 0) - 0.26) / 0.14), 1),
+    clamp(0, calc(1 - (var(--p, 0) - 0.64) / 0.14), 1)
+  );
+}
+
+.public-site .c-reel-layer--1 .c-reel-media {
+  transform: scale(calc(1.16 - clamp(0, calc((var(--p, 0) - 0.26) / 0.5), 1) * 0.13)) translate3d(calc((var(--p, 0) - 0.5) * 4.5%), 0, 0);
+}
+
+/* Scene 3: fades in 0.62 -> 0.76, stays to 1.0, camera dollies forward on scroll */
+.public-site .c-reel-layer--2 {
+  opacity: clamp(0, calc((var(--p, 0) - 0.62) / 0.14), 1);
+}
+
+.public-site .c-reel-layer--2 .c-reel-media {
+  transform: scale(calc(1.02 + max(0, calc(var(--p, 0) - 0.62)) * 0.38)) translate3d(0, calc(max(0, calc(var(--p, 0) - 0.62)) * -3%), 0);
+}
+
+.public-site .c-reel-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  filter: brightness(0.6) saturate(0.92);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* Scroll-Scrubbed 3-Chapter Narrative Captions inside Hero Portal */
+.public-site .c-portal-chapters {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+
+.public-site .c-chapter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  padding: 56px 36px 96px;
+  color: #ffffff;
+  will-change: opacity, transform;
+}
+
+/* Chapter 1 (opening center headline): fades out as portal expands past 0.24 */
+.public-site .c-chapter--0 {
+  opacity: clamp(0, calc(1 - (var(--p, 0) - 0.16) / 0.14), 1);
+  transform: translate3d(0, calc(var(--p, 0) * -68px), 0);
+  pointer-events: auto;
+}
+
+/* Chapter 2 (left-aligned cinematic beat like toss.im "Send money"): visible 0.32 -> 0.62 */
+.public-site .c-chapter--1 {
+  align-items: flex-start;
+  text-align: left;
+  justify-content: center;
+  padding: 64px max(32px, calc((100% - 1080px) / 2));
+  opacity: min(
+    clamp(0, calc((var(--p, 0) - 0.30) / 0.12), 1),
+    clamp(0, calc(1 - (var(--p, 0) - 0.58) / 0.12), 1)
+  );
+  transform: translate3d(0, calc((0.48 - var(--p, 0)) * 72px), 0);
+}
+
+/* Chapter 3 (final beat): visible 0.66 -> 1.00 */
+.public-site .c-chapter--2 {
+  align-items: flex-end;
+  text-align: right;
+  justify-content: center;
+  padding: 64px max(32px, calc((100% - 1080px) / 2));
+  opacity: clamp(0, calc((var(--p, 0) - 0.66) / 0.12), 1);
+  transform: translate3d(0, calc((0.84 - var(--p, 0)) * 72px), 0);
+}
+
+.public-site .c-chapter__title {
+  font-size: clamp(2rem, 4.6vw, 3.85rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+  max-width: 18ch;
+  word-break: keep-all;
+}
+
+.public-site .c-chapter__sub {
+  margin-top: 16px;
+  font-size: clamp(0.98rem, 1.45vw, 1.15rem);
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 40ch;
+  word-break: keep-all;
+}
+
+/* Scroll-Scrubbed Playhead Scrubber HUD at bottom of Hero */
+.public-site .c-scrub-hud {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 24px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.public-site .c-scrub-track {
+  flex: 1;
+  max-width: 280px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+
+.public-site .c-scrub-fill {
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+}
+
+.public-site .c-scrub-hint {
+  margin-left: auto;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* 2. Breakout Card Scroll-Parallax Lift */
+.public-site .c-breakout-mockup {
+  transform: translate3d(0, calc((0.5 - var(--pass, 0.5)) * 42px), 0);
+  will-change: transform;
+}
+
+.public-site .c-device-stage {
+  position: relative;
+}
+
+.public-site .c-device-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+  pointer-events: none;
+}
+
+.public-site .c-device-slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+.public-site .c-device-slide img {
+  transform: scale(calc(1.02 + var(--pass, 0) * 0.1));
+  will-change: transform;
+}
+
+/* 3. Sticky Split Accordion — Scroll-Driven 3D Device Scrubbing (#academy) */
+.public-site .c-split-track {
+  position: relative;
+  min-height: 215vh;
+  background: var(--bg);
+}
+
+.public-site .c-split-sticky {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 84px 0;
+}
+
+.public-site .c-mockup-3d {
+  transform: perspective(1100px)
+    rotateY(calc(-10deg + var(--p, 0) * 16deg))
+    rotateX(calc(5deg - var(--p, 0) * 8deg))
+    translate3d(0, calc((0.5 - var(--p, 0)) * 22px), 0);
+  will-change: transform;
+}
+
+.public-site .c-m3d-step {
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease), transform 0.35s var(--ease);
+}
+
+.public-site .c-m3d-step.is-live {
+  background: var(--ink);
+  color: #ffffff;
+  transform: translateX(5px);
+  box-shadow: 0 10px 24px rgba(17, 17, 16, 0.15);
+}
+
+.public-site .c-m3d-step.is-live span:last-child {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.public-site .c-m3d-progress {
+  margin-top: 18px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.public-site .c-m3d-progress__fill {
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left center;
+  transform: scaleX(max(0.08, var(--p, 0.25)));
+}
+
+/* 4. Pastel 3-Column Scroll-Scrubbed Visuals (#about, tied to --pass) */
+.public-site .c-motion-stack {
+  display: grid;
+  gap: 8px;
+}
+
+.public-site .c-motion-stack__card {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 13px;
+  padding: 12px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(17, 17, 16, 0.05);
+  will-change: transform, opacity;
+}
+
+.public-site .c-motion-stack__card--1 {
+  transform: translate3d(0, calc((1 - min(1, var(--pass, 0) * 1.8)) * 22px), 0);
+  opacity: clamp(0.25, calc(var(--pass, 0) * 2.2), 1);
+}
+
+.public-site .c-motion-stack__card--2 {
+  transform: translate3d(0, calc((1 - clamp(0, calc((var(--pass, 0) - 0.18) * 2), 1)) * 26px), 0);
+  opacity: clamp(0.25, calc((var(--pass, 0) - 0.12) * 2.2), 1);
+}
+
+.public-site .c-motion-stack__card--3 {
+  transform: translate3d(0, calc((1 - clamp(0, calc((var(--pass, 0) - 0.36) * 2), 1)) * 30px), 0);
+  opacity: clamp(0.25, calc((var(--pass, 0) - 0.28) * 2.2), 1);
+}
+
+.public-site .c-motion-stack__card small {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.public-site .c-motion-check {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 15px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+  box-shadow: 0 10px 24px rgba(17, 17, 16, 0.06);
+}
+
+.public-site .c-motion-check__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.public-site .c-motion-check__dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 0.66rem;
+  flex-shrink: 0;
+}
+
+.public-site .c-motion-check__row--1 .c-motion-check__dot {
+  transform: scale(clamp(0.4, calc(var(--pass, 0) * 2.6), 1));
+  opacity: clamp(0.18, calc(var(--pass, 0) * 2.4), 1);
+}
+
+.public-site .c-motion-check__row--2 .c-motion-check__dot {
+  transform: scale(clamp(0.4, calc((var(--pass, 0) - 0.22) * 2.6), 1));
+  opacity: clamp(0.18, calc((var(--pass, 0) - 0.22) * 2.4), 1);
+}
+
+.public-site .c-motion-check__row--3 .c-motion-check__dot {
+  transform: scale(clamp(0.4, calc((var(--pass, 0) - 0.44) * 2.6), 1));
+  opacity: clamp(0.18, calc((var(--pass, 0) - 0.44) * 2.4), 1);
+}
+
+.public-site .c-motion-bars {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 15px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 12px;
+  box-shadow: 0 10px 24px rgba(17, 17, 16, 0.06);
+}
+
+.public-site .c-bar-row small {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 6px;
+}
+
+.public-site .c-bar-track {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(17, 17, 16, 0.07);
+  overflow: hidden;
+}
+
+.public-site .c-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+}
+
+.public-site .c-bar-fill--before {
+  width: 92%;
+  background: rgba(17, 17, 16, 0.22);
+}
+
+/* Shrinks smoothly from 92% down to 28% strictly as you scroll! */
+.public-site .c-bar-fill--after {
+  width: calc(92% - var(--pass, 0) * 64%);
+  background: var(--accent);
+}
+
+/* 5. Dark 3-Column Scroll-Scrubbed SVG Drawing & Case Stream (#featured-tools) */
+.public-site .c-dark-demo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.public-site .c-demo-svg {
+  width: 100%;
+  height: 126px;
+  display: block;
+}
+
+/* Line literally draws forward as you scroll down, undraws as you scroll up! */
+.public-site .c-demo-line {
+  stroke-dasharray: 280;
+  stroke-dashoffset: calc(280 * (1 - var(--pass, 0)));
+}
+
+.public-site .c-demo-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(calc(0.65 + var(--pass, 0) * 0.35));
+  opacity: clamp(0.25, calc(0.25 + var(--pass, 0) * 0.75), 1);
+}
+
+.public-site .c-case-stream {
+  display: grid;
+  gap: 8px;
+}
+
+.public-site .c-case-row {
+  padding: 10px 13px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.public-site .c-case-row--1 {
+  transform: translate3d(calc((1 - min(1, var(--pass, 0) * 2)) * -18px), 0, 0);
+  opacity: clamp(0.2, calc(var(--pass, 0) * 2.2), 1);
+}
+
+.public-site .c-case-row--2 {
+  transform: translate3d(calc((1 - clamp(0, calc((var(--pass, 0) - 0.2) * 2.2), 1)) * -22px), 0, 0);
+  opacity: clamp(0.2, calc((var(--pass, 0) - 0.15) * 2.2), 1);
+}
+
+.public-site .c-case-row--3 {
+  transform: translate3d(calc((1 - clamp(0, calc((var(--pass, 0) - 0.4) * 2.2), 1)) * -26px), 0, 0);
+  opacity: clamp(0.2, calc((var(--pass, 0) - 0.35) * 2.2), 1);
+}
+
+/* 6. Scroll-Scrubbed Expanding Portal ("현장 [Portal] 변화" -> Full Cinema Frame, toss.im #payment+#daily) */
+.public-site .c-mask-track {
+  position: relative;
+  height: 230vh;
+  background: var(--bg);
+}
+
+.public-site .c-mask-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.public-site .c-mask-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.public-site .c-mask-word {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(2.1rem, 5.2vw, 4.4rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  will-change: transform, opacity;
+  opacity: clamp(0, calc(1 - var(--p, 0) * 2.1), 1);
+}
+
+.public-site .c-mask-word--left {
+  transform: translate3d(calc(var(--p, 0) * -28vw - 26px), 0, 0);
+}
+
+.public-site .c-mask-word--right {
+  transform: translate3d(calc(var(--p, 0) * 28vw + 26px), 0, 0);
+}
+
+.public-site .c-mask-portal {
+  position: relative;
+  z-index: 1;
+  width: calc(clamp(150px, 20vw, 230px) + var(--p, 0) * (92vw - clamp(150px, 20vw, 230px)));
+  height: calc(clamp(200px, 28vw, 320px) + var(--p, 0) * (82vh - clamp(200px, 28vw, 320px)));
+  border-radius: calc(28px - var(--p, 0) * 10px);
+  overflow: hidden;
+  background: #141518;
+  box-shadow: 0 24px 64px rgba(17, 17, 16, 0.18);
+  flex-shrink: 0;
+  will-change: width, height;
+}
+
+.public-site .c-mask-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.76);
+  will-change: opacity, transform;
+}
+
+.public-site .c-mask-slide--1 {
+  opacity: clamp(0, calc(1 - (var(--p, 0) - 0.3) / 0.18), 1);
+  transform: scale(calc(1.04 + var(--p, 0) * 0.14));
+}
+
+.public-site .c-mask-slide--2 {
+  opacity: min(
+    clamp(0, calc((var(--p, 0) - 0.28) / 0.16), 1),
+    clamp(0, calc(1 - (var(--p, 0) - 0.66) / 0.16), 1)
+  );
+  transform: scale(calc(1.16 - var(--p, 0) * 0.12));
+}
+
+.public-site .c-mask-slide--3 {
+  opacity: clamp(0, calc((var(--p, 0) - 0.64) / 0.16), 1);
+  transform: scale(calc(1.02 + max(0, calc(var(--p, 0) - 0.64)) * 0.26));
+}
+
+.public-site .c-mask-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 40px 44px;
+  color: #ffffff;
+  background: linear-gradient(180deg, transparent 35%, rgba(13, 14, 16, 0.72) 100%);
+  opacity: clamp(0, calc((var(--p, 0) - 0.48) / 0.24), 1);
+  transform: translate3d(0, calc((1 - clamp(0, calc((var(--p, 0) - 0.48) / 0.24), 1)) * 22px), 0);
+}
+
+.public-site .c-mask-overlay small {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.public-site .c-mask-overlay strong {
+  margin-top: 8px;
+  font-size: clamp(1.35rem, 3vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+
+@media (max-width: 1040px) {
+  .public-site .c-split-track {
+    min-height: auto;
+  }
+
+  .public-site .c-split-sticky {
+    position: static;
+    min-height: auto;
+    padding: 80px 0;
+  }
+
+  .public-site .c-mockup-3d {
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .public-site .c-portal-track {
+    height: 220vh;
+  }
+
+  .public-site .c-mask-track {
+    height: 180vh;
+  }
+
+  .public-site .c-chapter--1,
+  .public-site .c-chapter--2 {
+    align-items: center;
+    text-align: center;
+    padding: 44px 20px 88px;
+  }
+
+  .public-site .c-scrub-hint {
+    display: none;
+  }
+}
+

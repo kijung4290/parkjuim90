@@ -1,17 +1,35 @@
+const PORTAL_REEL_IMAGES = [
+  '/images/blog/blog-therapy-charting.png',
+  '/images/blog/blog-instructor-workshop.png',
+  '/images/blog/blog-freebuff.png',
+];
+
 export default function ExperienceSection({ experiences = [] }) {
   if (experiences.length === 0) return null;
 
   return (
     <div id="experience">
-      {/* Editorial Mask Break ("Beyond [vertical portal] boundaries" pattern) */}
-      <div className="c-mask-break" aria-hidden="true">
-        <div className="container" data-reveal>
+      {/* Scroll-Scrubbed Expanding Portal ("현장 [Portal] 변화" -> Full Cinema Frame, toss.im #payment+#daily) */}
+      <div className="c-mask-track" id="exp-mask" data-scrub-track="exp-mask" aria-hidden="true">
+        <div className="c-mask-sticky">
           <div className="c-mask-row">
-            <span className="c-mask-word">현장</span>
+            <span className="c-mask-word c-mask-word--left">현장</span>
             <div className="c-mask-portal">
-              <img src="/images/blog/blog-therapy-charting.png" alt="" loading="lazy" />
+              {PORTAL_REEL_IMAGES.map((src, idx) => (
+                <img
+                  key={src}
+                  className={`c-mask-slide c-mask-slide--${idx + 1}`}
+                  src={src}
+                  alt=""
+                  loading="lazy"
+                />
+              ))}
+              <div className="c-mask-overlay">
+                <small>FROM FIELD TO SYSTEM</small>
+                <strong>현장에서 직접 부딪히며<br />만들어 온 변화의 시간</strong>
+              </div>
             </div>
-            <span className="c-mask-word">변화</span>
+            <span className="c-mask-word c-mask-word--right">변화</span>
           </div>
         </div>
       </div>
