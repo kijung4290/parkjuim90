@@ -18,14 +18,21 @@ export default function Footer({ profile }) {
 
           <nav className="footer-links" aria-label="하단 메뉴">
             {FOOTER_LINKS.map((link) => (
-              <a href={`/#${link.id}`} key={link.id}><strong>{link.label}</strong><span>{link.english}</span></a>
+              <a href={`/#${link.id}`} key={link.id}>
+                <strong>{link.label}</strong>
+                <span>{link.english}</span>
+              </a>
             ))}
           </nav>
         </div>
 
+        <div className="footer-watermark" aria-hidden="true">
+          SMARTWORKLAB
+        </div>
+
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} SMARTWORKLAB. ALL RIGHTS RESERVED.</span>
-          <span className="footer-build-note">WORK SMARTER · MAKE WORK HUMAN</span>
+          <span>Work smarter · Make work human</span>
         </div>
       </div>
     </footer>

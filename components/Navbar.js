@@ -1,28 +1,52 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
-import { NAV_LINKS } from '@/lib/navigation';
+import { Menu, X } from 'lucide-react';
 import { BrandLockup } from '@/components/BrandLogo';
 
+const NAV_ITEMS = [
+  { id: 'academy', label: '교육 · 컨설팅' },
+  { id: 'about', label: '스튜디오' },
+  { id: 'tools', label: '실무 도구' },
+  { id: 'experience', label: '이력' },
+  { id: 'notes', label: '기록소' },
+];
+
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [overDark, setOverDark] = useState(false);
   const [activeSection, setActiveSection] = useState('');
+  const lastYRef = useRef(0);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 18);
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y > 90 && y > lastYRef.current + 6) {
+        setHidden(true);
+      } else if (y < lastYRef.current - 6 || y <= 60) {
+        setHidden(false);
+      }
+      lastYRef.current = y;
+
+      // Adapt header surface when scrolled over dark sections
+      const darkEls = document.querySelectorAll('[data-rail-theme="dark"]');
+      let insideDark = false;
+      darkEls.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= 48 && rect.bottom >= 48) insideDark = true;
+      });
+      setOverDark(insideDark);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // 화면 가운데에 걸린 섹션을 현재 위치로 표시합니다.
   useEffect(() => {
-    const sections = NAV_LINKS.map((link) => document.getElementById(link.id)).filter(Boolean);
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(Boolean);
     if (sections.length === 0) return undefined;
-
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -30,85 +54,59 @@ export default function Navbar() {
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
         if (visible) setActiveSection(visible.target.id);
       },
-      { rootMargin: '-45% 0px -45% 0px' },
+      { rootMargin: '-32% 0px -54% 0px' },
     );
-
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, []);
 
-  // 모바일 메뉴는 Esc로도 닫히게 합니다.
-  useEffect(() => {
-    if (!mobileMenuOpen) return undefined;
-    const closeWithEscape = (event) => {
-      if (event.key === 'Escape') setMobileMenuOpen(false);
-    };
-    window.addEventListener('keydown', closeWithEscape);
-    return () => window.removeEventListener('keydown', closeWithEscape);
-  }, [mobileMenuOpen]);
-
-  const closeMenu = () => setMobileMenuOpen(false);
-
-  const renderMobileLinks = (onClick) =>
-    NAV_LINKS.map((link) => (
-      <div className="mobile-nav-group" key={link.id}>
-        <a className={`nav-link${activeSection === link.id ? ' is-active' : ''}`} href={`/#${link.id}`} onClick={onClick}>
-          <strong>{link.label}</strong><span>{link.english}</span>
-        </a>
-        <div className="mobile-nav-children">
-          {link.children?.map((child) => <a href={`/#${child.id}`} key={child.id} onClick={onClick}>{child.label}</a>)}
-        </div>
-      </div>
-    ));
-
   return (
-    <nav className={`site-nav${scrolled ? ' is-scrolled' : ''}`} aria-label="주요 메뉴">
-      <div className="container nav-inner">
+    <header className={`c-nav${hidden && !mobileOpen ? ' is-hidden' : ''}${overDark ? ' is-dark' : ''}`}>
+      <nav className="container c-nav__inner" aria-label="주요 메뉴">
         <Link className="brand" href="/" aria-label="일잘알랩 홈">
           <BrandLockup compact />
         </Link>
 
-        <div className="desktop-nav">
-          <div className="nav-groups">
-            {NAV_LINKS.map((link) => (
-              <div className="nav-group" key={link.id}>
-                <a className={`nav-group-trigger${activeSection === link.id ? ' is-active' : ''}`} href={`/#${link.id}`}>
-                  {link.label}<ChevronDown size={13} aria-hidden="true" />
-                </a>
-                <div className="nav-dropdown">
-                  <p>{link.english}</p>
-                  {link.children?.map((child) => <a href={`/#${child.id}`} key={child.id}>{child.label}</a>)}
-                </div>
-              </div>
-            ))}
-          </div>
-          <a className="button button--primary button--small" href="/#contact">
-            협업 문의 <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
+        <div className="c-nav__links">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={`/#${item.id}`}
+              className={`c-nav__link${activeSection === item.id ? ' is-active' : ''}`}
+            >
+              {item.label}
+            </a>
+          ))}
         </div>
 
-        <button
-          className="nav-toggle"
-          type="button"
-          aria-label={mobileMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
-          aria-expanded={mobileMenuOpen}
-          aria-controls="mobile-navigation"
-          onClick={() => setMobileMenuOpen((open) => !open)}
-        >
-          {mobileMenuOpen
-            ? <X size={21} aria-hidden="true" />
-            : <Menu size={21} aria-hidden="true" />}
-        </button>
-      </div>
+        <div className="c-nav__right">
+          <a className="c-nav__cta" href="/#contact">
+            문의하기
+          </a>
+          <button
+            className="c-nav__menu-btn"
+            type="button"
+            aria-label={mobileOpen ? '메뉴 닫기' : '메뉴 열기'}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((open) => !open)}
+          >
+            {mobileOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+          </button>
+        </div>
+      </nav>
 
-      {mobileMenuOpen && (
-        <div className="mobile-nav" id="mobile-navigation">
-          {renderMobileLinks(closeMenu)}
-          <a className="button button--primary" href="/#contact" onClick={closeMenu}>
-            협업 문의 <ArrowUpRight size={16} aria-hidden="true" />
+      {mobileOpen && (
+        <div className="c-mobile-drawer">
+          {NAV_ITEMS.map((item) => (
+            <a key={item.id} href={`/#${item.id}`} onClick={() => setMobileOpen(false)}>
+              {item.label}
+            </a>
+          ))}
+          <a href="/#contact" onClick={() => setMobileOpen(false)}>
+            문의하기
           </a>
         </div>
       )}
-    </nav>
+    </header>
   );
 }

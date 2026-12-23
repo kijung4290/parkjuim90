@@ -3,14 +3,16 @@ import { DEFAULT_HERO, DEFAULT_PROFILE } from '@/lib/defaults';
 import { TOOL_CATALOG } from '@/data/tools';
 import { getPublishedStories } from '@/lib/storyRoutes';
 import Navbar from '@/components/Navbar';
+import SectionRail from '@/components/SectionRail';
 import HeroSection from '@/components/HeroSection';
-import BrandOverviewSection from '@/components/BrandOverviewSection';
 import ServicesSection from '@/components/ServicesSection';
+import BrandOverviewSection from '@/components/BrandOverviewSection';
 import ArchiveSection from '@/components/ArchiveSection';
 import ExperienceSection from '@/components/ExperienceSection';
 import StorySection from '@/components/StorySection';
 import ContactSection from '@/components/ContactSection';
 import Footer from '@/components/Footer';
+import ScrollRevealObserver from '@/components/ScrollRevealObserver';
 
 /**
  * 홈 화면은 미리 만들어 두고 10분마다 다시 만듭니다(ISR).
@@ -41,21 +43,25 @@ export default async function Home() {
 
   return (
     <div className="public-site">
+      <ScrollRevealObserver />
       <a className="skip-link" href="#main-content">본문으로 바로가기</a>
       <Navbar />
+      <SectionRail />
       <main id="main-content">
         <HeroSection hero={hero} profile={profile} projectCount={projects.length} />
-        <BrandOverviewSection />
-        <ExperienceSection experiences={data.experiences || []} />
         <ServicesSection />
+        <BrandOverviewSection featuredTools={projects.slice(0, 3)} />
         <ArchiveSection projects={projects} />
+        <ExperienceSection experiences={data.experiences || []} />
         <StorySection
           stories={getPublishedStories(data.stories).slice(0, 3)}
           blogUrl={profile.blog}
         />
-        <ContactSection profile={profile} />
+        <div className="c-closing-wrap" data-rail-theme="dark">
+          <ContactSection profile={profile} />
+          <Footer profile={profile} />
+        </div>
       </main>
-      <Footer profile={profile} />
     </div>
   );
 }

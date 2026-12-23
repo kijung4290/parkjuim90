@@ -1,76 +1,35 @@
 'use client';
 
-import { useState } from 'react';
-import {
-  Bot,
-  Check,
-  CircuitBoard,
-  ClipboardCheck,
-  CodeXml,
-  Copy,
-  Globe2,
-  GraduationCap,
-  Handshake,
-  Laptop,
-  Mail,
-  MapPin,
-  MessageSquareText,
-  Network,
-  RefreshCcw,
-  Send,
-  Sparkles,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Check, Copy } from 'lucide-react';
 import { SERVICES } from '@/lib/seo';
+import {
+  getSelectedTopics,
+  subscribeInquiryTopics,
+  toggleInquiryTopic,
+} from '@/lib/inquiryTopics';
 
-const SERVICE_ICONS = {
-  'generative-ai-training': Sparkles,
-  'smartwork-training': Laptop,
-  'ai-automation-training': Bot,
-  'vibe-coding-training': CodeXml,
-  'process-improvement': RefreshCcw,
-  'ai-strategy': CircuitBoard,
-  'task-automation': Network,
-  'organization-innovation': ClipboardCheck,
-};
-
-/**
- * 문의 종류는 실제로 제공하는 교육·컨설팅(lib/seo.js)과 같은 목록을 씁니다.
- * 안내 영역에서 본 이름 그대로 문의할 수 있고, 메일 제목도 자동으로 맞춰집니다.
- */
-const REQUEST_TYPES = [
-  ...SERVICES.map((service) => ({
-    id: service.id,
-    label: service.shortLabel,
-    subject: `${service.name} 문의`,
-    icon: SERVICE_ICONS[service.id] || GraduationCap,
-    placeholder: service.placeholder,
-  })),
-  {
-    id: 'collaboration',
-    label: '도구 도입·협업',
-    subject: '도구 도입·협업 문의',
-    icon: Handshake,
-    placeholder: '관심 있는 도구와 활용하려는 기관·현장, 함께 논의하고 싶은 내용을 알려주세요.',
-  },
-  {
-    id: 'other',
-    label: '기타 문의',
-    subject: '기타 문의',
-    icon: MessageSquareText,
-    placeholder: '문의하실 내용을 자유롭게 적어주세요.',
-  },
+const TOPIC_OPTIONS = [
+  ...SERVICES.map((s) => s.shortLabel),
+  '도구 도입·협업',
+  '기타 문의',
 ];
 
 export default function ContactSection({ profile }) {
+  const [selectedTopics, setSelectedTopics] = useState(() => getSelectedTopics());
   const [copied, setCopied] = useState(false);
-  const [requestType, setRequestType] = useState(REQUEST_TYPES[0].id);
   const [name, setName] = useState('');
   const [organization, setOrganization] = useState('');
   const [replyEmail, setReplyEmail] = useState('');
   const [message, setMessage] = useState('');
   const [mailOpened, setMailOpened] = useState(false);
+
   const email = profile?.email;
-  const selectedRequest = REQUEST_TYPES.find((type) => type.id === requestType) || REQUEST_TYPES[0];
+
+  useEffect(() => {
+    setSelectedTopics(getSelectedTopics());
+    return subscribeInquiryTopics(setSelectedTopics);
+  }, []);
 
   const copyEmail = async () => {
     try {
@@ -86,20 +45,18 @@ export default function ContactSection({ profile }) {
     event.preventDefault();
     if (!email) return;
 
-    const subject = `[포트폴리오] ${selectedRequest.subject} - ${organization || name}`;
+    const topicText = selectedTopics.length > 0 ? selectedTopics.join(', ') : '프로젝트 · 강의 문의';
+    const subject = `[일잘알랩 문의] ${topicText} — ${organization || name}`;
     const body = [
-      '안녕하세요. 포트폴리오를 보고 문의드립니다.',
+      '안녕하세요, 박주임님.',
       '',
-      `[문의 종류] ${selectedRequest.label}`,
-      `[이름] ${name}`,
-      `[소속·기관] ${organization || '미입력'}`,
-      `[회신 이메일] ${replyEmail}`,
+      `문의 주제: ${topicText}`,
+      `이름: ${name}`,
+      `소속·기관: ${organization || '미입력'}`,
+      `회신 이메일: ${replyEmail}`,
       '',
-      '[문의 내용]',
+      '내용:',
       message,
-      '',
-      '---',
-      'parkjuim90.cloud에서 작성한 문의입니다.',
     ].join('\n');
 
     setMailOpened(true);
@@ -107,109 +64,92 @@ export default function ContactSection({ profile }) {
   };
 
   return (
-    <section className="section section--white" id="contact" aria-labelledby="contact-title">
+    <section className="c-contact-section" id="contact" aria-labelledby="contact-title">
       <div className="container">
-        <div className="contact-panel">
-          <div className="contact-copy">
-            <span className="eyebrow">
-              <span className="eyebrow-ko">요청과 협업</span>
-              <span className="eyebrow-divider" aria-hidden="true">/</span>
-              <span className="eyebrow-en" lang="en">Request & collaboration</span>
-            </span>
-            <h2 id="contact-title">필요한 일을 알려주시면<br />함께 방법을 찾겠습니다.</h2>
-            <p className="section-description">생성형 AI 교육, 스마트워크 교육, AI 업무자동화 교육, 바이브코딩 교육부터 업무 프로세스 개선, AI 활용 전략, 반복 업무 자동화, 조직 업무혁신 컨설팅까지 편하게 문의해주세요.</p>
+        <div className="c-contact-grid" data-reveal>
+          <div className="c-contact-left">
+            <span className="c-eyebrow">CONTACT · LET&apos;S WORK TOGETHER</span>
+            <h2 className="c-title" id="contact-title">
+              함께 이야기 나누고 싶은<br />일이 있다면 편하게 연락주세요
+            </h2>
+            <p className="c-sub">
+              강의·워크숍 섭외, 업무 흐름 진단, 기관 맞춤 웹앱 제작까지 편하게 메시지를 남겨주시면 빠르게 답변드립니다.
+            </p>
 
-            <div className="contact-list" role="list">
-              <div className="contact-item" role="listitem">
-                <span className="contact-icon"><Mail size={18} aria-hidden="true" /></span>
-                <span>
-                  <span className="contact-label">받는 이메일</span>
-                  <a className="contact-value contact-value--link" href={`mailto:${email}`}>{email}</a>
-                </span>
-                <button className="contact-action" type="button" onClick={copyEmail} aria-live="polite">
-                  {copied ? <><Check size={12} aria-hidden="true" /> 복사됨</> : <><Copy size={12} aria-hidden="true" /> 주소 복사</>}
-                </button>
-              </div>
-
-              <div className="contact-item" role="listitem">
-                <span className="contact-icon"><MapPin size={18} aria-hidden="true" /></span>
-                <span>
-                  <span className="contact-label">활동 지역</span>
-                  <span className="contact-value">{profile?.location}</span>
-                </span>
-                <span className="contact-action">전국 강의·온라인 협업</span>
-              </div>
-
-              {profile?.blog && (
-                <div className="contact-item" role="listitem">
-                  <span className="contact-icon"><Globe2 size={18} aria-hidden="true" /></span>
-                  <span>
-                    <span className="contact-label">블로그</span>
-                    <span className="contact-value">사회복지 DX & 실무 기록</span>
-                  </span>
-                  <a className="contact-action" href={profile.blog} target="_blank" rel="noreferrer">방문하기 ↗</a>
+            <div className="c-contact-direct">
+              {email && (
+                <div className="c-contact-email-row">
+                  <a className="c-contact-email" href={`mailto:${email}`}>{email}</a>
+                  <button type="button" className="c-copy-btn" onClick={copyEmail}>
+                    {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                    {copied ? '복사됨' : '복사'}
+                  </button>
                 </div>
+              )}
+              <p className="c-contact-meta">
+                {profile?.location || '강원특별자치도 원주시'} · 전국 출강 및 온라인 협업 · 평일 24시간 내 회신
+              </p>
+              {profile?.blog && (
+                <p className="c-contact-meta">
+                  공식 블로그:{' '}
+                  <a href={profile.blog} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline', color: '#ffffff' }}>
+                    blog.naver.com/parkjuim90 ↗
+                  </a>
+                </p>
               )}
             </div>
           </div>
 
-          <form className="contact-request-form" onSubmit={openEmailDraft} aria-labelledby="request-form-title">
-            <div className="request-form-head">
-              <span className="request-note-label">
-                <span>요청서</span>
-                <span className="request-note-label-en" lang="en">Request note</span>
-              </span>
-              <strong id="request-form-title">어떤 도움이 필요하세요?</strong>
-              <p>요청 종류를 선택하면 이메일 제목과 본문이 자동으로 정리됩니다.</p>
-            </div>
-
-            <fieldset className="request-type-fieldset">
-              <legend>문의 종류</legend>
-              <div className="request-type-grid">
-                {REQUEST_TYPES.map((type) => (
+          <form className="c-form-card" onSubmit={openEmailDraft}>
+            <span className="c-form-label">관심 주제를 선택해 주세요 (복수 선택 가능)</span>
+            <div className="c-topic-chips" role="group" aria-label="관심 주제 선택">
+              {TOPIC_OPTIONS.map((topic) => {
+                const active = selectedTopics.includes(topic);
+                return (
                   <button
-                    className={requestType === type.id ? 'is-active' : ''}
+                    key={topic}
                     type="button"
-                    key={type.id}
-                    aria-pressed={requestType === type.id}
-                    onClick={() => {
-                      setRequestType(type.id);
-                      setMailOpened(false);
-                    }}
+                    className={`c-topic-chip${active ? ' is-active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => toggleInquiryTopic(topic)}
                   >
-                    <type.icon size={17} aria-hidden="true" />
-                    {type.label}
+                    {topic}
                   </button>
-                ))}
-              </div>
-            </fieldset>
+                );
+              })}
+            </div>
 
-            <div className="request-form-grid">
-              <label className="request-field">
+            <div className="c-form-fields">
+              <label className="c-field">
                 <span>이름</span>
-                <input value={name} onChange={(event) => setName(event.target.value)} placeholder="홍길동" required />
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="홍길동" required />
               </label>
-              <label className="request-field">
-                <span>소속·기관</span>
-                <input value={organization} onChange={(event) => setOrganization(event.target.value)} placeholder="○○종합사회복지관" />
+              <label className="c-field">
+                <span>소속 · 기관</span>
+                <input value={organization} onChange={(e) => setOrganization(e.target.value)} placeholder="○○종합사회복지관" />
               </label>
-              <label className="request-field request-field--wide">
+              <label className="c-field c-field--full">
                 <span>회신받을 이메일</span>
-                <input type="email" value={replyEmail} onChange={(event) => setReplyEmail(event.target.value)} placeholder="name@example.com" required />
+                <input type="email" value={replyEmail} onChange={(e) => setReplyEmail(e.target.value)} placeholder="name@example.com" required />
               </label>
-              <label className="request-field request-field--wide">
+              <label className="c-field c-field--full">
                 <span>문의 내용</span>
-                <textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder={selectedRequest.placeholder} required />
+                <textarea
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="희망 일정, 대상 인원, 고민 중인 업무나 만들고 싶은 도구를 편하게 적어주세요."
+                  required
+                />
               </label>
             </div>
 
-            <button className="button request-submit" type="submit" disabled={!email}>
-              <Send size={17} aria-hidden="true" /> 이메일 작성하기
+            <button className="c-pill-btn c-form-submit" type="submit" disabled={!email}>
+              이메일 초안 열기 <ArrowRight size={15} aria-hidden="true" />
             </button>
-            <p className="request-form-note" aria-live="polite">
+            <p className="c-form-note" aria-live="polite">
               {mailOpened
-                ? '메일 앱을 열었습니다. 내용을 확인한 뒤 전송해주세요.'
-                : '버튼을 누르면 입력 내용이 채워진 메일 앱이 열립니다. 최종 전송은 메일 앱에서 진행됩니다.'}
+                ? '메일 앱이 열렸습니다. 내용을 확인한 뒤 전송해 주세요.'
+                : '작성한 내용으로 기본 메일 앱의 초안이 바로 열립니다.'}
             </p>
           </form>
         </div>

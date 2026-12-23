@@ -1,5 +1,4 @@
 import "./globals.css";
-import "./impact-theme.css";
 import "./brand-refresh.css";
 import {
   CONTACT_EMAIL,
@@ -152,7 +151,7 @@ const STRUCTURED_DATA = {
 };
 
 export const viewport = {
-  themeColor: "#3024a8",
+  themeColor: "#ffffff",
   colorScheme: "light",
 };
 
