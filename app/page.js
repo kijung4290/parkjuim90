@@ -52,7 +52,10 @@ export default async function Home() {
         <ServicesSection />
         <BrandOverviewSection featuredTools={projects.slice(0, 3)} />
         <ArchiveSection projects={projects} />
-        <ExperienceSection experiences={data.experiences || []} />
+        <ExperienceSection
+          experiences={data.experiences || []}
+          fieldScenes={hero.fieldScenes}
+        />
         <StorySection
           stories={getPublishedStories(data.stories).slice(0, 3)}
           blogUrl={profile.blog}

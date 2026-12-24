@@ -2,61 +2,47 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import { DEFAULT_HERO, DEFAULT_PROFILE } from '@/lib/defaults';
+import { DEFAULT_HERO, DEFAULT_HERO_SCENES, DEFAULT_PROFILE } from '@/lib/defaults';
 import { getVideoEmbedUrl } from '@/lib/heroMedia';
 
-const FALLBACK_REEL_SCENES = [
-  {
-    id: 'reel-workshop',
-    type: 'image',
-    url: '/images/blog/blog-instructor-workshop.png',
-    caption: '01 · 현장 워크숍',
-  },
-  {
-    id: 'reel-charting',
-    type: 'image',
-    url: '/images/blog/blog-therapy-charting.png',
-    caption: '02 · 실무 웹앱 구축',
-  },
-  {
-    id: 'reel-ai',
-    type: 'image',
-    url: '/images/blog/blog-freebuff.png',
-    caption: '03 · AI 자동화 워크플로우',
-  },
-];
-
+const DEFAULT_UNSPLASH_STOCK = 'images.unsplash.com/photo-1531482615713';
 const TAB_NAMES = ['요약', '현장', '영상'];
 
 export default function HeroSection({ hero, profile, projectCount = 32 }) {
   const slides = useMemo(() => {
     const configured = Array.isArray(hero?.slides) ? hero.slides : [];
-    const visible = configured.filter((slide) => {
-      if (!slide) return false;
-      if (slide.type === 'quote') return Boolean(slide.title || slide.description);
-      return Boolean(slide.url || slide.title || slide.description);
-    });
+    const visible = configured
+      .filter((slide) => {
+        if (!slide) return false;
+        if (slide.type === 'quote') return Boolean(slide.title || slide.description);
+        return Boolean(slide.url || slide.title || slide.description);
+      })
+      .map((slide) =>
+        slide.type === 'image' && slide.url?.includes(DEFAULT_UNSPLASH_STOCK)
+          ? { ...slide, url: '/images/cinema/hero-workshop.jpg' }
+          : slide,
+      );
     return visible.length ? visible : DEFAULT_HERO.slides;
   }, [hero?.slides]);
 
-  // 3 scenes scrubbed 1:1 by scroll progress (--p: 0 -> 1)
+  // 3 scenes scrubbed 1:1 by scroll progress (--p: 0 -> 1), editable via /admin -> 첫 화면
   const reelScenes = useMemo(() => {
-    const configuredMedia = slides
-      .filter((s) => (s.type === 'image' || s.type === 'video') && s.url && !s.url.includes('dQw4w9WgXcQ'))
-      .map((s, idx) => ({
-        id: s.id || `custom-${idx}`,
-        type: s.type,
-        url: s.url,
-        caption: s.title || s.eyebrow || `0${idx + 1} · 현장 기록`,
-      }));
-
-    const merged = [...configuredMedia];
-    for (const scene of FALLBACK_REEL_SCENES) {
-      if (merged.length >= 3) break;
-      if (!merged.some((item) => item.url === scene.url)) merged.push(scene);
-    }
-    return merged.slice(0, 3);
-  }, [slides]);
+    const saved = Array.isArray(hero?.cinemaScenes) ? hero.cinemaScenes : [];
+    return DEFAULT_HERO_SCENES.map((fallback, idx) => {
+      const entry = saved[idx];
+      const url = typeof entry?.url === 'string' && entry.url.trim() ? entry.url.trim() : fallback.url;
+      const caption =
+        typeof entry?.caption === 'string' && entry.caption.trim()
+          ? entry.caption.trim()
+          : fallback.caption;
+      return {
+        id: entry?.id || fallback.id,
+        type: /\.(mp4|webm|ogg)(\?.*)?$/i.test(url) ? 'video' : 'image',
+        url,
+        caption,
+      };
+    });
+  }, [hero?.cinemaScenes]);
 
   const resolvedProfile = { ...DEFAULT_PROFILE, ...(profile || {}) };
   const stats = Array.isArray(resolvedProfile.stats)
@@ -83,9 +69,9 @@ export default function HeroSection({ hero, profile, projectCount = 32 }) {
     if (deviceIdx >= slides.length) setDeviceIdx(0);
   }, [deviceIdx, slides.length]);
 
-  const directVideoScene = reelScenes.find(
-    (s) => s.type === 'video' && /\.(mp4|webm|ogg)(\?.*)?$/i.test(s.url),
-  );
+  const directVideoScene =
+    reelScenes.find((s) => s.type === 'video' && /\.(mp4|webm|ogg)(\?.*)?$/i.test(s.url)) ||
+    slides.find((s) => s.type === 'video' && /\.(mp4|webm|ogg)(\?.*)?$/i.test(s.url || ''));
 
   return (
     <>

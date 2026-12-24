@@ -1,25 +1,31 @@
-const PORTAL_REEL_IMAGES = [
-  '/images/blog/blog-therapy-charting.png',
-  '/images/blog/blog-instructor-workshop.png',
-  '/images/blog/blog-freebuff.png',
-];
+import { DEFAULT_FIELD_SCENES } from '@/lib/defaults';
 
-export default function ExperienceSection({ experiences = [] }) {
+export default function ExperienceSection({ experiences = [], fieldScenes = [] }) {
   if (experiences.length === 0) return null;
+
+  const portalScenes = DEFAULT_FIELD_SCENES.map((fallback, idx) => {
+    const entry = Array.isArray(fieldScenes) ? fieldScenes[idx] : null;
+    const url = typeof entry?.url === 'string' && entry.url.trim() ? entry.url.trim() : fallback.url;
+    return {
+      id: entry?.id || fallback.id,
+      url,
+      caption: entry?.caption || fallback.caption,
+    };
+  });
 
   return (
     <div id="experience">
-      {/* Scroll-Scrubbed Expanding Portal ("현장 [Portal] 변화" -> Full Cinema Frame, toss.im #payment+#daily) */}
+      {/* Scroll-Scrubbed Expanding Portal ("현장 [Portal] 변화" -> Full Cinema Frame) */}
       <div className="c-mask-track" id="exp-mask" data-scrub-track="exp-mask" aria-hidden="true">
         <div className="c-mask-sticky">
           <div className="c-mask-row">
             <span className="c-mask-word c-mask-word--left">현장</span>
             <div className="c-mask-portal">
-              {PORTAL_REEL_IMAGES.map((src, idx) => (
+              {portalScenes.map((scene, idx) => (
                 <img
-                  key={src}
+                  key={`${scene.id}-${idx}`}
                   className={`c-mask-slide c-mask-slide--${idx + 1}`}
-                  src={src}
+                  src={scene.url}
                   alt=""
                   loading="lazy"
                 />
