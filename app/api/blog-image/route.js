@@ -3,7 +3,9 @@ import { NextResponse } from 'next/server';
 const ALLOWED_IMAGE_HOSTS = new Set([
   'blogthumb.pstatic.net',
   'postfiles.pstatic.net',
+  'mblogthumb-phinf.pstatic.net',
   'blogpfthumb.phinf.naver.net',
+  'blogfiles.pstatic.net',
 ]);
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 

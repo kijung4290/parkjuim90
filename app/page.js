@@ -56,6 +56,7 @@ export default async function Home() {
         <StorySection
           stories={getPublishedStories(data.stories).slice(0, 3)}
           blogUrl={profile.blog}
+          enableLiveRandom
         />
         <div className="c-closing-wrap" data-rail-theme="dark">
           <ContactSection profile={profile} />
