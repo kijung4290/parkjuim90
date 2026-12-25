@@ -146,7 +146,7 @@ export default function BrandOverviewSection() {
             </div>
           </div>
 
-          <div className="ed-wb-stage" aria-live="polite">
+          <div className="ed-wb-stage" data-reveal style={{ '--stagger': 1 }} aria-live="polite">
             <div className="ed-wb-stage__bar">
               <div className="ed-wb-dots" aria-hidden="true">
                 <span /><span /><span />

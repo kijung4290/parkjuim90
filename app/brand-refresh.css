@@ -2052,3 +2052,273 @@
   padding-top: 10px;
   white-space: nowrap;
 }
+
+/* ============================================================================
+   TOSS 2026 CRAFT: STAGGERED SPRING REVEAL & 3D SHADER TACTILE PASSBOOK
+============================================================================ */
+.public-site.js-reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(26px) scale(0.985);
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 90ms),
+    transform 0.78s cubic-bezier(0.34, 1.38, 0.64, 1) calc(var(--stagger, 0) * 90ms);
+}
+.public-site.js-reveal-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.public-site .ed-pass-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.public-site .ed-pass-stage {
+  perspective: 1100px;
+  padding: 10px 0 14px;
+  display: flex;
+  justify-content: flex-start;
+}
+.public-site .ed-pass-card {
+  position: relative;
+  width: min(368px, 100%);
+  aspect-ratio: 1.58 / 1;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--pass-rx, 6deg)) rotateY(var(--pass-ry, -10deg));
+  transition: transform 0.62s cubic-bezier(0.34, 1.36, 0.64, 1);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.public-site .ed-pass-card.is-flipped {
+  transform: rotateX(2deg) rotateY(180deg);
+}
+.public-site .ed-pass-card:focus-visible {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-radius: 22px;
+}
+
+/* Layered paper pages peeking along the tactile passbook edge */
+.public-site .ed-pass-pages {
+  position: absolute;
+  top: 8px;
+  right: -7px;
+  bottom: 8px;
+  width: 12px;
+  border-radius: 0 12px 12px 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #F3EFE6 0px,
+    #F3EFE6 2px,
+    #C7BFB1 2px,
+    #C7BFB1 3px
+  );
+  transform: translateZ(-5px);
+  box-shadow: 4px 10px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.public-site .ed-pass-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 28px 65px rgba(0, 0, 0, 0.56),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+}
+.public-site .ed-pass-face--front {
+  background: #1B1816;
+  color: #F7F5F0;
+}
+.public-site .ed-pass-face--back {
+  background: linear-gradient(150deg, #1A1917, #0F0F0E);
+  color: #F7F5F0;
+  transform: rotateY(180deg);
+}
+
+.public-site .ed-pass-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.public-site .ed-pass-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.72) 0.55px, transparent 0.55px);
+  background-size: 3.5px 3.5px;
+  mix-blend-mode: overlay;
+}
+.public-site .ed-pass-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--pass-gx, 28%) var(--pass-gy, 22%),
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.04) 48%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+}
+
+.public-site .ed-pass-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.public-site .ed-pass-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.public-site .ed-pass-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ed-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(247, 245, 240, 0.92);
+}
+.public-site .ed-pass-brand img {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  padding: 2px;
+  object-fit: contain;
+}
+.public-site .ed-pass-year {
+  font-family: var(--ed-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+.public-site .ed-pass-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.public-site .ed-pass-kicker {
+  font-family: var(--ed-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  opacity: 0.68;
+}
+.public-site .ed-pass-name {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
+}
+.public-site .ed-pass-role {
+  font-size: 12.5px;
+  color: rgba(247, 245, 240, 0.86);
+}
+.public-site .ed-pass-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--ed-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: rgba(247, 245, 240, 0.78);
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.public-site .ed-pass-flip-hint {
+  font-family: var(--ed-sans);
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.public-site .ed-pass-magstripe {
+  height: 26px;
+  margin-top: 16px;
+  background: linear-gradient(90deg, #090908, #272522, #090908);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.public-site .ed-pass-back-body {
+  padding: 14px 20px 18px;
+  height: calc(100% - 42px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.public-site .ed-pass-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.public-site .ed-pass-specs div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+}
+.public-site .ed-pass-specs dt {
+  font-family: var(--ed-mono);
+  font-size: 9.5px;
+  color: rgba(247, 245, 240, 0.48);
+}
+.public-site .ed-pass-specs dd {
+  color: rgba(247, 245, 240, 0.9);
+  font-weight: 500;
+}
+
+.public-site .ed-pass-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.public-site .ed-pass-swatches {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.public-site .ed-pass-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 245, 240, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(247, 245, 240, 0.72);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.22s var(--ease-out);
+}
+.public-site .ed-pass-swatch:hover,
+.public-site .ed-pass-swatch.is-active {
+  background: rgba(247, 245, 240, 0.14);
+  border-color: rgba(247, 245, 240, 0.44);
+  color: #F7F5F0;
+}
+.public-site .ed-pass-swatch__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+

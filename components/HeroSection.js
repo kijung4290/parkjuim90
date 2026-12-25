@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { DEFAULT_HERO, DEFAULT_HERO_SCENES, DEFAULT_PROFILE } from '@/lib/defaults';
+import TossPassbookObject from '@/components/TossPassbookObject';
 
 const MANIFESTO_TOKENS = [
   { text: '현장의' },
@@ -242,10 +243,16 @@ export default function HeroSection({ hero, profile, projectCount = 32 }) {
 
           <div className="ed-manifesto__spread">
             <div className="ed-manifesto__bio">
-              <p>
+              <TossPassbookObject
+                name={resolvedProfile.name}
+                role={resolvedProfile.role}
+                location={resolvedProfile.location}
+                projectCount={projectCount}
+              />
+              <p data-reveal style={{ '--stagger': 1 }}>
                 <strong>{resolvedProfile.name}</strong> · {resolvedProfile.introduction}
               </p>
-              <div className="ed-manifesto__actions">
+              <div className="ed-manifesto__actions" data-reveal style={{ '--stagger': 2 }}>
                 <a className="ed-btn ed-btn--solid" href="#tools">
                   {projectCount}종 아카이브 탐색 →
                 </a>
@@ -257,7 +264,13 @@ export default function HeroSection({ hero, profile, projectCount = 32 }) {
 
             <div className="ed-kpi-matrix" aria-label="핵심 활동 지표">
               {stats.map((stat, idx) => (
-                <div className="ed-kpi-cell" key={`${stat.label}-${idx}`} onPointerMove={handleSpotMove}>
+                <div
+                  className="ed-kpi-cell"
+                  key={`${stat.label}-${idx}`}
+                  data-reveal
+                  style={{ '--stagger': idx + 1 }}
+                  onPointerMove={handleSpotMove}
+                >
                   <span className="ed-kpi-cell__idx">0{idx + 1} / METRIC</span>
                   <div className="ed-kpi-cell__num">
                     {stat.value}

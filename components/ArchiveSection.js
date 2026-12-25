@@ -104,6 +104,8 @@ export default function ArchiveSection({ projects = [] }) {
               <button
                 key={tool.id || idx}
                 type="button"
+                data-reveal
+                style={{ '--stagger': idx }}
                 className={`ed-flagship-tile ${FLAGSHIP_TONES[idx % 3]}`}
                 onClick={() => setSelectedProject(tool)}
               >
