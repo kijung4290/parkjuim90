@@ -8,18 +8,21 @@ const FINISHES = [
     label: 'Terracotta Silk',
     colors: ['#1E1715', '#C85532', '#E89B7C', '#2B1F1B'],
     foil: '#F5C4AF',
+    backBg: 'linear-gradient(145deg, #221917 0%, #14100F 55%, #1E1614 100%)',
   },
   {
     id: 'prism',
     label: 'Toss Prism',
     colors: ['#1D4ED8', '#3182F6', '#7C5CFF', '#00D2D3'],
     foil: '#C7E8FF',
+    backBg: 'linear-gradient(145deg, #131B2E 0%, #0D111C 55%, #16182B 100%)',
   },
   {
     id: 'obsidian',
     label: 'Obsidian Foil',
     colors: ['#141413', '#2B2925', '#464139', '#111110'],
     foil: '#E6D3B3',
+    backBg: 'linear-gradient(145deg, #1F1E1B 0%, #111110 55%, #1C1A17 100%)',
   },
 ];
 
@@ -32,7 +35,7 @@ export default function TossPassbookObject({
   const [finishIdx, setFinishIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const stageRef = useRef(null);
-  const cardRef = useRef(null);
+  const tiltRef = useRef(null);
   const canvasRef = useRef(null);
   const finishRef = useRef(FINISHES[0]);
   const springRef = useRef({
@@ -68,7 +71,6 @@ export default function TossPassbookObject({
       const stiffness = 150;
       const damping = 15;
 
-      // Spring integration for realistic physical inertia
       const ax = (s.tx - s.rx) * stiffness - s.vx * damping;
       const ay = (s.ty - s.ry) * stiffness - s.vy * damping;
       s.vx += ax * dt;
@@ -78,14 +80,13 @@ export default function TossPassbookObject({
       s.gx += (s.tgx - s.gx) * 0.14;
       s.gy += (s.tgy - s.gy) * 0.14;
 
-      if (cardRef.current) {
-        cardRef.current.style.setProperty('--pass-rx', `${s.rx.toFixed(2)}deg`);
-        cardRef.current.style.setProperty('--pass-ry', `${s.ry.toFixed(2)}deg`);
-        cardRef.current.style.setProperty('--pass-gx', `${s.gx.toFixed(1)}%`);
-        cardRef.current.style.setProperty('--pass-gy', `${s.gy.toFixed(1)}%`);
+      if (tiltRef.current) {
+        tiltRef.current.style.setProperty('--pass-rx', `${s.rx.toFixed(2)}deg`);
+        tiltRef.current.style.setProperty('--pass-ry', `${s.ry.toFixed(2)}deg`);
+        tiltRef.current.style.setProperty('--pass-gx', `${s.gx.toFixed(1)}%`);
+        tiltRef.current.style.setProperty('--pass-gy', `${s.gy.toFixed(1)}%`);
       }
 
-      // Smooth flowing code-shader gradient on front passbook cover
       const canvas = canvasRef.current;
       if (canvas) {
         const ctx = canvas.getContext('2d');
@@ -103,7 +104,6 @@ export default function TossPassbookObject({
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, w, h);
 
-          // Flowing specular silk orb responsive to pointer + shader phase
           const ox = w * (s.gx / 100) + Math.sin(time * 1.1) * 18;
           const oy = h * (s.gy / 100) + Math.cos(time * 0.9) * 14;
           const orb = ctx.createRadialGradient(ox, oy, 6, ox, oy, w * 0.62);
@@ -127,14 +127,15 @@ export default function TossPassbookObject({
   }, []);
 
   const handlePointerMove = (e) => {
+    if (e.pointerType === 'touch') return;
     const el = stageRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const ny = (e.clientY - rect.top) / Math.max(rect.height, 1);
     const s = springRef.current;
-    s.ty = (nx - 0.5) * 28;
-    s.tx = (0.5 - ny) * 22;
+    s.ty = (nx - 0.5) * 26;
+    s.tx = (0.5 - ny) * 20;
     s.tgx = nx * 100;
     s.tgy = ny * 100;
   };
@@ -157,79 +158,94 @@ export default function TossPassbookObject({
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
       >
-        <div
-          ref={cardRef}
-          className={`ed-pass-card${flipped ? ' is-flipped' : ''}`}
-          role="button"
-          tabIndex={0}
-          aria-pressed={flipped}
-          aria-label="일잘알랩 3D 패스북 오브제 — 클릭하여 앞뒷면 전환"
-          onClick={() => setFlipped((f) => !f)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setFlipped((f) => !f);
-            }
-          }}
-        >
-          {/* Physical layered passbook page edges */}
-          <span className="ed-pass-pages" aria-hidden="true" />
+        {/* Outer Tilt Wrapper (60fps spring tilt decoupled from flip animation) */}
+        <div className="ed-pass-tilt" ref={tiltRef}>
+          <div
+            className={`ed-pass-card${flipped ? ' is-flipped' : ''}`}
+            role="button"
+            tabIndex={0}
+            aria-pressed={flipped}
+            aria-label="일잘알랩 3D 패스북 오브제 — 클릭하여 앞뒷면 전환"
+            onClick={() => setFlipped((f) => !f)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setFlipped((f) => !f);
+              }
+            }}
+          >
+            {/* Physical layered passbook page edges */}
+            <span className="ed-pass-pages" aria-hidden="true" />
 
-          {/* FRONT COVER */}
-          <div className="ed-pass-face ed-pass-face--front">
-            <canvas ref={canvasRef} className="ed-pass-canvas" width={360} height={230} aria-hidden="true" />
-            <div className="ed-pass-grain" aria-hidden="true" />
-            <div className="ed-pass-sheen" aria-hidden="true" />
+            {/* FRONT COVER */}
+            <div className="ed-pass-face ed-pass-face--front" aria-hidden={flipped}>
+              <canvas ref={canvasRef} className="ed-pass-canvas" width={360} height={230} aria-hidden="true" />
+              <div className="ed-pass-grain" aria-hidden="true" />
+              <div className="ed-pass-sheen" aria-hidden="true" />
 
-            <div className="ed-pass-content">
-              <div className="ed-pass-top">
-                <span className="ed-pass-brand">
-                  <img src="/images/smartworklab-logo.png" alt="" />
-                  <span>SMARTWORKLAB PASS</span>
-                </span>
-                <span className="ed-pass-year" style={{ color: activeFinish.foil }}>
-                  ED. 2026
-                </span>
-              </div>
+              <div className="ed-pass-content">
+                <div className="ed-pass-top">
+                  <span className="ed-pass-brand">
+                    <img src="/images/smartworklab-logo.png" alt="" />
+                    <span>SMARTWORKLAB PASS</span>
+                  </span>
+                  <span className="ed-pass-year" style={{ color: activeFinish.foil }}>
+                    ED. 2026
+                  </span>
+                </div>
 
-              <div className="ed-pass-mid">
-                <span className="ed-pass-kicker">HUMAN-FIRST MAKER ID</span>
-                <strong className="ed-pass-name">{name}</strong>
-                <span className="ed-pass-role">{role}</span>
-              </div>
+                <div className="ed-pass-mid">
+                  <span className="ed-pass-kicker">HUMAN-FIRST MAKER ID</span>
+                  <strong className="ed-pass-name">{name}</strong>
+                  <span className="ed-pass-role">{role}</span>
+                </div>
 
-              <div className="ed-pass-foot">
-                <span>{projectCount} LIVE TOOLS · {location}</span>
-                <span className="ed-pass-flip-hint">클릭해 뒷면 보기 ↻</span>
+                <div className="ed-pass-foot">
+                  <span>{projectCount} LIVE TOOLS · {location}</span>
+                  <span className="ed-pass-flip-hint">클릭해 뒷면 보기 ↻</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* BACK COVER */}
-          <div className="ed-pass-face ed-pass-face--back">
-            <div className="ed-pass-magstripe" aria-hidden="true" />
-            <div className="ed-pass-back-body">
-              <div className="ed-pass-top">
-                <span className="ed-mono" style={{ color: activeFinish.foil }}>MAKER SPECIFICATION</span>
-                <span className="ed-mono" style={{ opacity: 0.6 }}>NO. 2016-2026</span>
-              </div>
-              <dl className="ed-pass-specs">
-                <div>
-                  <dt>SPECIALTY</dt>
-                  <dd>사례관리 · AI 자동화 · 바이브코딩</dd>
+            {/* BACK COVER — Safari-safe 3D backface + tactile foil layout */}
+            <div
+              className="ed-pass-face ed-pass-face--back"
+              style={{ background: activeFinish.backBg }}
+              aria-hidden={!flipped}
+            >
+              <div className="ed-pass-grain" aria-hidden="true" />
+              <div className="ed-pass-sheen" aria-hidden="true" />
+              <div className="ed-pass-magstripe" aria-hidden="true" />
+
+              <div className="ed-pass-back-body">
+                <div className="ed-pass-top">
+                  <span className="ed-pass-back-title" style={{ color: activeFinish.foil }}>
+                    MAKER SPEC
+                  </span>
+                  <span className="ed-pass-back-status">
+                    <i className="ed-pass-status-dot" /> 2027 협업 가능
+                  </span>
                 </div>
-                <div>
-                  <dt>IMPACT</dt>
-                  <dd>행정 시간 -70% · 자체 웹앱 {projectCount}종</dd>
+
+                <dl className="ed-pass-specs">
+                  <div>
+                    <dt>FOCUS</dt>
+                    <dd>사례관리 · AI 자동화 · 바이브코딩</dd>
+                  </div>
+                  <div>
+                    <dt>PROOF</dt>
+                    <dd>행정 -70% · 실무 웹앱 {projectCount}종</dd>
+                  </div>
+                  <div>
+                    <dt>STUDIO</dt>
+                    <dd>{location} · 오프라인/온라인 출강</dd>
+                  </div>
+                </dl>
+
+                <div className="ed-pass-foot">
+                  <span style={{ color: activeFinish.foil }}>SMARTWORKLAB.KR</span>
+                  <span className="ed-pass-flip-hint">앞면 보기 ↻</span>
                 </div>
-                <div>
-                  <dt>STATUS</dt>
-                  <dd style={{ color: '#4ADE80' }}>● 2027 강의 · 협업 가능</dd>
-                </div>
-              </dl>
-              <div className="ed-pass-foot">
-                <span>SMARTWORKLAB.KR</span>
-                <span className="ed-pass-flip-hint">앞면으로 ↻</span>
               </div>
             </div>
           </div>

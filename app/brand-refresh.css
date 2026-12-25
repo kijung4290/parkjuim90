@@ -2076,23 +2076,31 @@
 }
 .public-site .ed-pass-stage {
   perspective: 1100px;
-  padding: 10px 0 14px;
+  padding: 10px 8px 14px 0;
   display: flex;
   justify-content: flex-start;
 }
-.public-site .ed-pass-card {
-  position: relative;
-  width: min(368px, 100%);
-  aspect-ratio: 1.58 / 1;
+.public-site .ed-pass-tilt {
+  width: min(372px, 100%);
   transform-style: preserve-3d;
   transform: rotateX(var(--pass-rx, 6deg)) rotateY(var(--pass-ry, -10deg));
-  transition: transform 0.62s cubic-bezier(0.34, 1.36, 0.64, 1);
+  will-change: transform;
+}
+.public-site .ed-pass-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.56 / 1;
+  min-height: 222px;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.68s cubic-bezier(0.34, 1.32, 0.64, 1);
   cursor: pointer;
   outline: none;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .public-site .ed-pass-card.is-flipped {
-  transform: rotateX(2deg) rotateY(180deg);
+  transform: rotateY(180deg);
 }
 .public-site .ed-pass-card:focus-visible {
   box-shadow: 0 0 0 3px var(--accent-soft);
@@ -2102,11 +2110,11 @@
 /* Layered paper pages peeking along the tactile passbook edge */
 .public-site .ed-pass-pages {
   position: absolute;
-  top: 8px;
+  top: 9px;
   right: -7px;
-  bottom: 8px;
-  width: 12px;
-  border-radius: 0 12px 12px 0;
+  bottom: 9px;
+  width: 11px;
+  border-radius: 0 11px 11px 0;
   background: repeating-linear-gradient(
     90deg,
     #F3EFE6 0px,
@@ -2114,7 +2122,7 @@
     #C7BFB1 2px,
     #C7BFB1 3px
   );
-  transform: translateZ(-5px);
+  transform: translateZ(0px);
   box-shadow: 4px 10px 24px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
@@ -2129,17 +2137,29 @@
   border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow:
     0 28px 65px rgba(0, 0, 0, 0.56),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
     inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.22s ease;
 }
 .public-site .ed-pass-face--front {
   background: #1B1816;
   color: #F7F5F0;
+  transform: rotateY(0deg) translateZ(2px);
+}
+.public-site .ed-pass-card.is-flipped .ed-pass-face--front {
+  opacity: 0;
+  pointer-events: none;
 }
 .public-site .ed-pass-face--back {
-  background: linear-gradient(150deg, #1A1917, #0F0F0E);
+  background: linear-gradient(145deg, #1F1E1B 0%, #111110 55%, #1C1A17 100%);
   color: #F7F5F0;
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(2px);
+  opacity: 0;
+  pointer-events: none;
+}
+.public-site .ed-pass-card.is-flipped .ed-pass-face--back {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .public-site .ed-pass-canvas {
@@ -2153,7 +2173,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.16;
+  opacity: 0.15;
   background-image: radial-gradient(rgba(255, 255, 255, 0.72) 0.55px, transparent 0.55px);
   background-size: 3.5px 3.5px;
   mix-blend-mode: overlay;
@@ -2164,7 +2184,7 @@
   pointer-events: none;
   background: radial-gradient(
     240px circle at var(--pass-gx, 28%) var(--pass-gy, 22%),
-    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.3),
     rgba(255, 255, 255, 0.04) 48%,
     transparent 74%
   );
@@ -2175,7 +2195,7 @@
   position: relative;
   z-index: 2;
   height: 100%;
-  padding: 20px 22px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2239,49 +2259,90 @@
   font-size: 9.5px;
   letter-spacing: 0.1em;
   color: rgba(247, 245, 240, 0.78);
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 .public-site .ed-pass-flip-hint {
   font-family: var(--ed-sans);
   font-size: 11px;
   font-weight: 600;
-  opacity: 0.92;
+  opacity: 0.94;
+  white-space: nowrap;
 }
 
 .public-site .ed-pass-magstripe {
-  height: 26px;
-  margin-top: 16px;
-  background: linear-gradient(90deg, #090908, #272522, #090908);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+  z-index: 2;
+  height: 20px;
+  margin-top: 14px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.78), rgba(255, 255, 255, 0.12) 48%, rgba(0, 0, 0, 0.78));
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 .public-site .ed-pass-back-body {
-  padding: 14px 20px 18px;
-  height: calc(100% - 42px);
+  position: relative;
+  z-index: 2;
+  padding: 12px 20px 15px;
+  height: calc(100% - 34px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 8px;
+}
+.public-site .ed-pass-back-title {
+  font-family: var(--ed-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+}
+.public-site .ed-pass-back-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.14);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  color: #86EFAC;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.public-site .ed-pass-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #4ADE80;
+  box-shadow: 0 0 8px #4ADE80;
+  display: inline-block;
 }
 .public-site .ed-pass-specs {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
+  padding: 8px 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
 }
 .public-site .ed-pass-specs div {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: baseline;
   gap: 10px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .public-site .ed-pass-specs dt {
   font-family: var(--ed-mono);
   font-size: 9.5px;
-  color: rgba(247, 245, 240, 0.48);
+  letter-spacing: 0.1em;
+  color: rgba(247, 245, 240, 0.5);
 }
 .public-site .ed-pass-specs dd {
-  color: rgba(247, 245, 240, 0.9);
+  color: rgba(247, 245, 240, 0.94);
   font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .public-site .ed-pass-controls {
