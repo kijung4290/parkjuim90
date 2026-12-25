@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
-import { BrandLockup } from '@/components/BrandLogo';
 
 const NAV_ITEMS = [
-  { id: 'academy', label: '교육 · 컨설팅' },
-  { id: 'about', label: '스튜디오' },
-  { id: 'tools', label: '실무 도구' },
+  { id: 'highlight', label: '철학' },
+  { id: 'academy', label: '활동' },
+  { id: 'featured-tools', label: '라이브 데모' },
+  { id: 'tools', label: '아카이브' },
   { id: 'experience', label: '이력' },
   { id: 'notes', label: '기록소' },
 ];
@@ -18,30 +18,51 @@ export default function Navbar() {
   const [hidden, setHidden] = useState(false);
   const [overDark, setOverDark] = useState(false);
   const [activeSection, setActiveSection] = useState('');
+  const [kstTime, setKstTime] = useState('WONJU · KR');
   const lastYRef = useRef(0);
+
+  useEffect(() => {
+    const updateClock = () => {
+      try {
+        const fmt = new Intl.DateTimeFormat('ko-KR', {
+          timeZone: 'Asia/Seoul',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        setKstTime(`WONJU · ${fmt} KST`);
+      } catch {
+        setKstTime('WONJU · KR');
+      }
+    };
+    updateClock();
+    const timer = window.setInterval(updateClock, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      if (y > 90 && y > lastYRef.current + 6) {
+      if (y > 160 && y > lastYRef.current + 6) {
         setHidden(true);
-      } else if (y < lastYRef.current - 6 || y <= 60) {
+      } else if (y < lastYRef.current - 5 || y <= 110) {
         setHidden(false);
       }
       lastYRef.current = y;
+    };
 
-      // Adapt header surface when scrolled over dark sections
-      const darkEls = document.querySelectorAll('[data-rail-theme="dark"]');
-      let insideDark = false;
-      darkEls.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= 48 && rect.bottom >= 48) insideDark = true;
-      });
-      setOverDark(insideDark);
+    const onThemeSync = (event) => {
+      if (typeof event.detail?.isDark === 'boolean') {
+        setOverDark(event.detail.isDark);
+      }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('smartworklab:theme', onThemeSync);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('smartworklab:theme', onThemeSync);
+    };
   }, []);
 
   useEffect(() => {
@@ -61,52 +82,61 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className={`c-nav${hidden && !mobileOpen ? ' is-hidden' : ''}${overDark ? ' is-dark' : ''}`}>
-      <nav className="container c-nav__inner" aria-label="주요 메뉴">
-        <Link className="brand" href="/" aria-label="일잘알랩 홈">
-          <BrandLockup compact />
+    <>
+      <header className={`ed-masthead${hidden && !mobileOpen ? ' is-hidden' : ''}${overDark ? ' is-dark' : ''}`}>
+        <Link className="ed-brand-tag" href="/" aria-label="일잘알랩 홈">
+          <span className="ed-brand-tag__mark">
+            <img src="/images/smartworklab-logo.png" alt="일잘알랩" />
+          </span>
+          <span className="ed-brand-tag__text">
+            일잘알랩 <span className="ed-brand-tag__sub">LAB</span>
+          </span>
         </Link>
 
-        <div className="c-nav__links">
+        <nav className="ed-nav-pill" aria-label="주요 메뉴">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.id}
               href={`/#${item.id}`}
-              className={`c-nav__link${activeSection === item.id ? ' is-active' : ''}`}
+              className={activeSection === item.id ? 'is-active' : undefined}
             >
               {item.label}
             </a>
           ))}
-        </div>
+        </nav>
 
-        <div className="c-nav__right">
-          <a className="c-nav__cta" href="/#contact">
-            문의하기
+        <div className="ed-nav-right">
+          <div className="ed-live-meta" aria-hidden="true">
+            <span className="ed-live-dot" />
+            <span>{kstTime}</span>
+          </div>
+          <a className="ed-cta-pill" href="/#contact">
+            문의하기 →
           </a>
           <button
-            className="c-nav__menu-btn"
+            className="ed-mobile-btn"
             type="button"
             aria-label={mobileOpen ? '메뉴 닫기' : '메뉴 열기'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((open) => !open)}
           >
-            {mobileOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+            {mobileOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
           </button>
         </div>
-      </nav>
+      </header>
 
       {mobileOpen && (
-        <div className="c-mobile-drawer">
+        <div className="ed-mobile-drawer" role="dialog" aria-label="모바일 메뉴">
           {NAV_ITEMS.map((item) => (
             <a key={item.id} href={`/#${item.id}`} onClick={() => setMobileOpen(false)}>
               {item.label}
             </a>
           ))}
           <a href="/#contact" onClick={() => setMobileOpen(false)}>
-            문의하기
+            문의하기 →
           </a>
         </div>
       )}
-    </header>
+    </>
   );
 }

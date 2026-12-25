@@ -61,7 +61,7 @@ export default async function Home() {
           blogUrl={profile.blog}
           enableLiveRandom
         />
-        <div className="c-closing-wrap" data-rail-theme="dark">
+        <div className="ed-closing-wrap" data-theme-zone="ink" data-rail-theme="dark">
           <ContactSection profile={profile} />
           <Footer profile={profile} />
         </div>

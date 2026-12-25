@@ -64,52 +64,35 @@ export default function ContactSection({ profile }) {
   };
 
   return (
-    <section className="c-contact-section" id="contact" aria-labelledby="contact-title">
-      <div className="container">
-        <div className="c-contact-grid" data-reveal>
-          <div className="c-contact-left">
-            <span className="c-eyebrow">CONTACT · LET&apos;S WORK TOGETHER</span>
-            <h2 className="c-title" id="contact-title">
-              함께 이야기 나누고 싶은<br />일이 있다면 편하게 연락주세요
+    <section
+      className="ed-contact"
+      id="contact"
+      data-theme-zone="ink"
+      data-rail-theme="dark"
+      aria-labelledby="contact-title"
+    >
+      <div className="ed-frame">
+        <div className="ed-contact__grid">
+          <div>
+            <span className="ed-mono" style={{ color: 'var(--accent-soft)' }}>
+              08 / INQUIRY &amp; COLLABORATION
+            </span>
+            <h2 className="ed-contact__title" id="contact-title">
+              함께 만들 변화가 있다면
+              <span className="serif-it">Let&apos;s talk.</span>
             </h2>
-            <p className="c-sub">
-              강의·워크숍 섭외, 업무 흐름 진단, 기관 맞춤 웹앱 제작까지 편하게 메시지를 남겨주시면 빠르게 답변드립니다.
+            <p style={{ fontSize: '15px', color: 'rgba(247,245,240,0.7)', maxWidth: '430px', lineHeight: 1.74 }}>
+              사회복지기관 스마트워크 특강, 바이브코딩 워크숍, 맞춤 실무 도구 제작 협업을 언제든 편하게 문의해주세요.
             </p>
 
-            <div className="c-contact-direct">
-              {email && (
-                <div className="c-contact-email-row">
-                  <a className="c-contact-email" href={`mailto:${email}`}>{email}</a>
-                  <button type="button" className="c-copy-btn" onClick={copyEmail}>
-                    {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                    {copied ? '복사됨' : '복사'}
-                  </button>
-                </div>
-              )}
-              <p className="c-contact-meta">
-                {profile?.location || '강원특별자치도 원주시'} · 전국 출강 및 온라인 협업 · 평일 24시간 내 회신
-              </p>
-              {profile?.blog && (
-                <p className="c-contact-meta">
-                  공식 블로그:{' '}
-                  <a href={profile.blog} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline', color: '#ffffff' }}>
-                    blog.naver.com/parkjuim90 ↗
-                  </a>
-                </p>
-              )}
-            </div>
-          </div>
-
-          <form className="c-form-card" onSubmit={openEmailDraft}>
-            <span className="c-form-label">관심 주제를 선택해 주세요 (복수 선택 가능)</span>
-            <div className="c-topic-chips" role="group" aria-label="관심 주제 선택">
+            <div className="ed-topic-chips" role="group" aria-label="관심 주제 선택">
               {TOPIC_OPTIONS.map((topic) => {
                 const active = selectedTopics.includes(topic);
                 return (
                   <button
                     key={topic}
                     type="button"
-                    className={`c-topic-chip${active ? ' is-active' : ''}`}
+                    className={`ed-topic-chip${active ? ' is-active' : ''}`}
                     aria-pressed={active}
                     onClick={() => toggleInquiryTopic(topic)}
                   >
@@ -119,38 +102,85 @@ export default function ContactSection({ profile }) {
               })}
             </div>
 
-            <div className="c-form-fields">
-              <label className="c-field">
-                <span>이름</span>
-                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="홍길동" required />
-              </label>
-              <label className="c-field">
-                <span>소속 · 기관</span>
-                <input value={organization} onChange={(e) => setOrganization(e.target.value)} placeholder="○○종합사회복지관" />
-              </label>
-              <label className="c-field c-field--full">
-                <span>회신받을 이메일</span>
-                <input type="email" value={replyEmail} onChange={(e) => setReplyEmail(e.target.value)} placeholder="name@example.com" required />
-              </label>
-              <label className="c-field c-field--full">
-                <span>문의 내용</span>
-                <textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="희망 일정, 대상 인원, 고민 중인 업무나 만들고 싶은 도구를 편하게 적어주세요."
+            <div className="ed-contact__direct">
+              {email && (
+                <div className="ed-contact__email-row">
+                  <a className="ed-contact__email" href={`mailto:${email}`}>{email}</a>
+                  <button type="button" className="ed-copy-btn" onClick={copyEmail}>
+                    {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                    {copied ? '복사됨' : '복사'}
+                  </button>
+                </div>
+              )}
+              <span>{profile?.location || '강원특별자치도 원주시'} · 전국 출강 및 온라인 협업 · 평일 24시간 내 회신</span>
+              {profile?.blog && (
+                <span>
+                  공식 블로그:{' '}
+                  <a href={profile.blog} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline', color: '#F7F5F0' }}>
+                    blog.naver.com/parkjuim90 ↗
+                  </a>
+                </span>
+              )}
+            </div>
+          </div>
+
+          <form className="ed-line-form" onSubmit={openEmailDraft}>
+            <div className="ed-line-row">
+              <div className="ed-line-field">
+                <label htmlFor="ed-contact-name">NAME</label>
+                <input
+                  id="ed-contact-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="홍길동"
                   required
                 />
-              </label>
+              </div>
+              <div className="ed-line-field">
+                <label htmlFor="ed-contact-org">ORGANIZATION</label>
+                <input
+                  id="ed-contact-org"
+                  value={organization}
+                  onChange={(e) => setOrganization(e.target.value)}
+                  placeholder="○○종합사회복지관"
+                />
+              </div>
             </div>
 
-            <button className="c-pill-btn c-form-submit" type="submit" disabled={!email}>
-              이메일 초안 열기 <ArrowRight size={15} aria-hidden="true" />
-            </button>
-            <p className="c-form-note" aria-live="polite">
-              {mailOpened
-                ? '메일 앱이 열렸습니다. 내용을 확인한 뒤 전송해 주세요.'
-                : '작성한 내용으로 기본 메일 앱의 초안이 바로 열립니다.'}
-            </p>
+            <div className="ed-line-field">
+              <label htmlFor="ed-contact-email">REPLY EMAIL</label>
+              <input
+                id="ed-contact-email"
+                type="email"
+                value={replyEmail}
+                onChange={(e) => setReplyEmail(e.target.value)}
+                placeholder="name@organization.or.kr"
+                required
+              />
+            </div>
+
+            <div className="ed-line-field">
+              <label htmlFor="ed-contact-msg">PROJECT OR LECTURE BRIEF</label>
+              <textarea
+                id="ed-contact-msg"
+                rows={3}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="희망 일정, 대상 인원, 고민 중인 업무나 만들고 싶은 도구를 편하게 적어주세요."
+                required
+              />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap' }}>
+              <button className="ed-btn ed-btn--solid" type="submit" disabled={!email}>
+                이메일 초안 열기 <ArrowRight size={15} aria-hidden="true" />
+              </button>
+              <span className="ed-form-note" aria-live="polite">
+                {mailOpened
+                  ? '메일 앱이 열렸습니다. 내용을 확인한 뒤 전송해 주세요.'
+                  : '작성한 내용으로 기본 메일 앱의 초안이 바로 열립니다.'}
+              </span>
+            </div>
           </form>
         </div>
       </div>

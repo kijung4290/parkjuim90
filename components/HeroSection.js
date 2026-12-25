@@ -1,31 +1,32 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight } from 'lucide-react';
 import { DEFAULT_HERO, DEFAULT_HERO_SCENES, DEFAULT_PROFILE } from '@/lib/defaults';
-import { getVideoEmbedUrl } from '@/lib/heroMedia';
 
-const DEFAULT_UNSPLASH_STOCK = 'images.unsplash.com/photo-1531482615713';
-const TAB_NAMES = ['요약', '현장', '영상'];
+const MANIFESTO_TOKENS = [
+  { text: '현장의' },
+  { photoIndex: 0 },
+  { text: '불편을' },
+  { text: '가장' },
+  { text: '잘' },
+  { text: '아는' },
+  { text: '사람이' },
+  { text: '직접', accent: true },
+  { text: '코드를', accent: true },
+  { photoIndex: 1 },
+  { text: '쓸', accent: true },
+  { text: '때,', accent: true },
+  { text: '기술은' },
+  { text: '비로소' },
+  { text: '사람을' },
+  { text: '향합니다.' },
+];
 
 export default function HeroSection({ hero, profile, projectCount = 32 }) {
-  const slides = useMemo(() => {
-    const configured = Array.isArray(hero?.slides) ? hero.slides : [];
-    const visible = configured
-      .filter((slide) => {
-        if (!slide) return false;
-        if (slide.type === 'quote') return Boolean(slide.title || slide.description);
-        return Boolean(slide.url || slide.title || slide.description);
-      })
-      .map((slide) =>
-        slide.type === 'image' && slide.url?.includes(DEFAULT_UNSPLASH_STOCK)
-          ? { ...slide, url: '/images/cinema/hero-workshop.jpg' }
-          : slide,
-      );
-    return visible.length ? visible : DEFAULT_HERO.slides;
-  }, [hero?.slides]);
+  const [curtainDone, setCurtainDone] = useState(false);
+  const [scrubScene, setScrubScene] = useState(0);
 
-  // 3 scenes scrubbed 1:1 by scroll progress (--p: 0 -> 1), editable via /admin -> 첫 화면
+  // 3 cinema scenes scrubbed 1:1 by scroll progress (--p: 0 -> 1), editable via /admin -> 첫 화면
   const reelScenes = useMemo(() => {
     const saved = Array.isArray(hero?.cinemaScenes) ? hero.cinemaScenes : [];
     return DEFAULT_HERO_SCENES.map((fallback, idx) => {
@@ -44,51 +45,98 @@ export default function HeroSection({ hero, profile, projectCount = 32 }) {
     });
   }, [hero?.cinemaScenes]);
 
+  const slides = Array.isArray(hero?.slides) && hero.slides.length > 0 ? hero.slides : DEFAULT_HERO.slides;
+  const primarySlide = slides[0] || DEFAULT_HERO.slides[0];
   const resolvedProfile = { ...DEFAULT_PROFILE, ...(profile || {}) };
   const stats = Array.isArray(resolvedProfile.stats)
     ? resolvedProfile.stats.filter((stat) => stat?.label || stat?.value).slice(0, 4)
-    : [];
+    : DEFAULT_PROFILE.stats.slice(0, 4);
 
-  const [deviceIdx, setDeviceIdx] = useState(0);
-  const [scrubScene, setScrubScene] = useState(0);
-  const primarySlide = slides[0] || DEFAULT_HERO.slides[0];
+  const directVideoScene = reelScenes.find((s) => s.type === 'video');
 
-  // Sync HUD chapter indicator strictly to scroll progress
+  useEffect(() => {
+    const timer = window.setTimeout(() => setCurtainDone(true), 760);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     const onScrub = (event) => {
       if (event.detail?.id !== 'intro') return;
       const p = event.detail.progress || 0;
-      const next = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+      const next = p < 0.38 ? 0 : p < 0.72 ? 1 : 2;
       setScrubScene(next);
     };
     window.addEventListener('smartworklab:scrub', onScrub);
     return () => window.removeEventListener('smartworklab:scrub', onScrub);
   }, []);
 
-  useEffect(() => {
-    if (deviceIdx >= slides.length) setDeviceIdx(0);
-  }, [deviceIdx, slides.length]);
-
-  const directVideoScene =
-    reelScenes.find((s) => s.type === 'video' && /\.(mp4|webm|ogg)(\?.*)?$/i.test(s.url)) ||
-    slides.find((s) => s.type === 'video' && /\.(mp4|webm|ogg)(\?.*)?$/i.test(s.url || ''));
+  const handleSpotMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
 
   return (
     <>
-      {/* 1. 3-Chapter 1:1 Scroll-Scrubbed Cinema Portal (toss.im #intro) */}
+      {/* Minimal 0.76s Opening Editorial Curtain */}
+      <div className={`ed-curtain${curtainDone ? ' is-done' : ''}`} aria-hidden="true">
+        <div className="ed-curtain__inner">
+          <span className="ed-curtain__eyebrow">EDITION 02 · EDITORIAL STUDIO</span>
+          <div className="ed-curtain__title">
+            <span>일잘알랩</span>
+            <span className="serif-it">Make Work Human</span>
+          </div>
+          <div className="ed-curtain__line" />
+        </div>
+      </div>
+
+      {/* 1. Asymmetric Poster -> Full-Bleed Cinema Scrub Hero */}
       <section
-        className="c-portal-track"
+        className="ed-hero-track"
         id="intro"
         data-scrub-track="intro"
-        data-rail-theme="dark"
+        data-theme-zone="paper"
         aria-labelledby="hero-title"
       >
-        <div className="c-portal-sticky">
-          <div className="c-portal-frame">
-            <div className="c-reel-stage" aria-hidden="true">
+        <div className="ed-hero-sticky">
+          <div className="ed-hero-poster">
+            <div className="ed-hero-poster__top">
+              <span>SMARTWORKLAB · PARK JUIM</span>
+              <span>37.3422° N, 127.9202° E — WONJU / SEOUL</span>
+              <span>ARCHIVE 2016 — 2026</span>
+            </div>
+
+            <div className="ed-hero-poster__left">
+              <h1 className="ed-hero-bigtype" id="hero-title">
+                사람에게
+                <span className="line-indent">쓰는 시간을</span>
+                <span className="serif-accent">Redesign.</span>
+              </h1>
+
+              <p className="ed-hero-poster__note">
+                {primarySlide.description || '현장에서 발견한 불편을 누구나 바로 쓰는 도구로 바꿉니다.'}
+                <br />
+                교육하고, 흐름을 진단하고, 필요한 도구는 직접 만들어 나눕니다.
+              </p>
+            </div>
+
+            <div aria-hidden="true" />
+
+            <div className="ed-hero-poster__foot">
+              <span>01 / SCROLL-DRIVEN CINEMA ARCHIVE</span>
+              <div className="ed-scroll-cue">
+                <span>SCROLL TO EXPAND &amp; PLAY</span>
+                <span className="ed-scroll-cue__bar" />
+              </div>
+            </div>
+          </div>
+
+          <div className="ed-cinema-portal">
+            <div className="ed-portal-tag">SCENE 0{scrubScene + 1} / 03 · LIVE SCRUB</div>
+            <div className="ed-cinema-reel" aria-hidden="true">
               {directVideoScene ? (
                 <video
-                  className="c-reel-media"
+                  className="ed-cinema-video"
                   src={directVideoScene.url}
                   data-scrub-video=""
                   muted
@@ -97,9 +145,8 @@ export default function HeroSection({ hero, profile, projectCount = 32 }) {
                 />
               ) : (
                 reelScenes.map((scene, idx) => (
-                  <div key={scene.id} className={`c-reel-layer c-reel-layer--${idx}`}>
+                  <div key={scene.id} className={`ed-cinema-slide ed-cinema-slide--${idx}`}>
                     <img
-                      className="c-reel-media"
                       src={scene.url}
                       alt=""
                       fetchPriority={idx === 0 ? 'high' : 'auto'}
@@ -109,178 +156,117 @@ export default function HeroSection({ hero, profile, projectCount = 32 }) {
               )}
             </div>
 
-            <div className="c-portal-scrim" aria-hidden="true" />
+            <div className="ed-cinema-grain" aria-hidden="true" />
+            <div className="ed-cinema-scrim" aria-hidden="true" />
 
-            <div className="c-portal-chapters">
-              {/* Chapter 1: Opening Centered Headline */}
-              <div className="c-chapter c-chapter--0">
-                <span className="c-portal-kicker">SMARTWORKLAB · WONJU / SEOUL</span>
-                <h1 className="c-portal-headline" id="hero-title">
-                  {primarySlide.title}
-                </h1>
-                <p className="c-portal-sub">
-                  {primarySlide.description} 교육하고, 흐름을 진단하고, 필요한 도구는 직접 만들어 나눕니다.
-                </p>
-                <a className="c-portal-scroll" href="#highlight">
-                  스크롤해서 장면 재생하기 <ArrowDown size={14} aria-hidden="true" />
-                </a>
-              </div>
-
-              {/* Chapter 2: Left-aligned cut as user scrubs into Scene 2 */}
-              <div className="c-chapter c-chapter--1" aria-hidden={scrubScene !== 1}>
-                <span className="c-portal-kicker">02 · TOOLS BUILT FOR THE FIELD</span>
-                <h2 className="c-chapter__title">
-                  현장의 반복 업무를<br />웹앱 하나로 줄입니다
+            <div className="ed-cinema-chapters">
+              <div className="ed-cinema-chapter ed-cinema-chapter--0">
+                <span className="ed-cinema-chapter__kicker">
+                  01 · <i>Human First</i>
+                </span>
+                <h2 className="ed-cinema-chapter__title">
+                  {primarySlide.title || '사람에게 쓰는 시간은 늘리고, 반복 행정은 줄입니다'}
                 </h2>
-                <p className="c-chapter__sub">
-                  가계도·사례관리·치료차팅부터 구글 시트 자동화까지, 현장에서 바로 열어 쓰는 {projectCount}가지 실무 도구.
+                <p className="ed-cinema-chapter__sub">
+                  복잡한 서식과 엑셀 정리 때문에 놓치던 대화의 시간. 현장의 흐름부터 다시 설계합니다.
                 </p>
               </div>
 
-              {/* Chapter 3: Right-aligned cut as user scrubs into Scene 3 */}
-              <div className="c-chapter c-chapter--2" aria-hidden={scrubScene !== 2}>
-                <span className="c-portal-kicker">03 · ACADEMY &amp; VIBE CODING</span>
-                <h2 className="c-chapter__title">
-                  배움이 곧바로<br />조직의 변화로 이어지게
+              <div className="ed-cinema-chapter ed-cinema-chapter--1" aria-hidden={scrubScene !== 1}>
+                <span className="ed-cinema-chapter__kicker">
+                  02 · <i>Built for the Field</i>
+                </span>
+                <h2 className="ed-cinema-chapter__title">
+                  현장의 불편을 바로 여는<br />
+                  {projectCount}가지 실무 웹앱으로
                 </h2>
-                <p className="c-chapter__sub">
-                  생성형 AI와 바이브코딩 실습으로 누구나 자신의 업무 도구를 직접 설계하도록 돕습니다.
+                <p className="ed-cinema-chapter__sub">
+                  가계도·사례관리·치료차팅부터 구글 시트 자동화까지, 설치 없이 브라우저에서 즉시 실행합니다.
+                </p>
+              </div>
+
+              <div className="ed-cinema-chapter ed-cinema-chapter--2" aria-hidden={scrubScene !== 2}>
+                <span className="ed-cinema-chapter__kicker">
+                  03 · <i>Vibe Coding Academy</i>
+                </span>
+                <h2 className="ed-cinema-chapter__title">
+                  배움이 곧바로<br />조직의 도구가 되도록
+                </h2>
+                <p className="ed-cinema-chapter__sub">
+                  생성형 AI와 바이브코딩 실습을 통해 누구나 자신의 업무 도구를 직접 설계하도록 돕습니다.
                 </p>
               </div>
             </div>
 
-            {/* Live Scroll-Scrubbed Playhead Bar */}
-            <div className="c-scrub-hud" aria-hidden="true">
+            <div className="ed-cinema-hud" aria-hidden="true">
               <span>0{scrubScene + 1} / 03</span>
-              <div className="c-scrub-track">
-                <div className="c-scrub-fill" />
+              <div className="ed-cinema-hud__bar">
+                <div className="ed-cinema-hud__fill" />
               </div>
-              <span>{reelScenes[scrubScene]?.caption}</span>
-              <span className="c-scrub-hint">스크롤로 재생 · 되감기</span>
+              <span className="ed-cinema-hud__caption">{reelScenes[scrubScene]?.caption}</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Floating Rounded Card with Scroll-Parallax Breakout Mockup */}
+      {/* 2. Obsidian Manifesto Broadsheet (Scroll-Lit Words + Hairline KPI Matrix) */}
       <section
-        className="c-breakout-section"
+        className="ed-manifesto"
         id="highlight"
-        data-scrub-pass="highlight"
-        aria-label="스튜디오 핵심 요약"
+        data-theme-zone="ink"
+        data-rail-theme="dark"
+        aria-label="일잘알랩 선언 및 핵심 지표"
       >
-        <div className="container">
-          <div className="c-breakout-card" data-reveal>
-            <div className="c-breakout-copy">
-              <span className="c-eyebrow" style={{ color: 'rgba(255,255,255,0.52)' }}>
-                INDEPENDENT STUDIO
-              </span>
-              <h2>
-                현장의 반복은 덜어내고,<br />본질에 집중하는 흐름으로
-              </h2>
-              <p>{resolvedProfile.introduction}</p>
+        <div className="ed-frame">
+          <div className="ed-manifesto__top ed-mono">
+            <span>02 / MANIFESTO &amp; METRICS</span>
+            <span>INDEPENDENT SOCIAL WORK × ENGINEERING</span>
+          </div>
 
-              <div style={{ marginTop: '26px', display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-                <a className="c-pill-btn c-pill-btn--white" href="#tools">
-                  실무 도구 {projectCount}종 보기 <ArrowRight size={15} aria-hidden="true" />
+          <p className="ed-manifesto__headline">
+            {MANIFESTO_TOKENS.map((token, idx) =>
+              typeof token.photoIndex === 'number' ? (
+                <span className="ed-inline-photo" key={`photo-${idx}`} aria-hidden="true">
+                  <img src={reelScenes[token.photoIndex]?.url || '/images/cinema/hero-counseling.jpg'} alt="" />
+                </span>
+              ) : (
+                <span
+                  key={`word-${idx}`}
+                  className={`ed-manifesto-word${token.accent ? ' is-accent' : ''}`}
+                >
+                  {token.text}
+                </span>
+              ),
+            )}
+          </p>
+
+          <div className="ed-manifesto__spread">
+            <div className="ed-manifesto__bio">
+              <p>
+                <strong>{resolvedProfile.name}</strong> · {resolvedProfile.introduction}
+              </p>
+              <div className="ed-manifesto__actions">
+                <a className="ed-btn ed-btn--solid" href="#tools">
+                  {projectCount}종 아카이브 탐색 →
                 </a>
-                <a className="c-pill-btn" href="#contact" style={{ background: 'rgba(255,255,255,0.12)' }}>
-                  강의 · 협업 문의
+                <a className="ed-btn" href="#featured-tools">
+                  라이브 데모 써보기
                 </a>
               </div>
-
-              {stats.length > 0 && (
-                <ul className="c-breakout-stats" aria-label="핵심 활동 지표">
-                  {stats.map((stat, idx) => (
-                    <li key={`${stat.label}-${idx}`}>
-                      <strong>
-                        {stat.value}
-                        {stat.unit && <small>{stat.unit}</small>}
-                      </strong>
-                      <span>{stat.label}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </div>
 
-            <aside className="c-breakout-mockup" aria-label="스튜디오 프리뷰">
-              <div className="c-device-bar">
-                <div className="c-device-id">
-                  <img src="/images/smartworklab-logo.png" alt="일잘알랩" />
-                  <div>
-                    <strong>{resolvedProfile.name}</strong>
-                    <span>{resolvedProfile.role}</span>
+            <div className="ed-kpi-matrix" aria-label="핵심 활동 지표">
+              {stats.map((stat, idx) => (
+                <div className="ed-kpi-cell" key={`${stat.label}-${idx}`} onPointerMove={handleSpotMove}>
+                  <span className="ed-kpi-cell__idx">0{idx + 1} / METRIC</span>
+                  <div className="ed-kpi-cell__num">
+                    {stat.value}
+                    {stat.unit && <span className="ed-kpi-cell__unit">{stat.unit}</span>}
                   </div>
+                  <div className="ed-kpi-cell__label">{stat.label}</div>
                 </div>
-              </div>
-
-              <div className="c-device-stage">
-                {slides.map((slide, idx) => {
-                  const isActive = idx === deviceIdx;
-                  const embedUrl =
-                    slide.type === 'video' && slide.url
-                      ? getVideoEmbedUrl(slide.url, { autoplay: false, loop: true, controls: true })
-                      : '';
-                  return (
-                    <div
-                      key={slide.id || idx}
-                      className={`c-device-slide${isActive ? ' is-active' : ''}`}
-                      aria-hidden={!isActive}
-                    >
-                      {slide.type === 'image' && slide.url ? (
-                        <img src={slide.url} alt={slide.alt || slide.title || '현장 사진'} />
-                      ) : slide.type === 'video' && slide.url ? (
-                        embedUrl ? (
-                          <iframe
-                            src={embedUrl}
-                            title={slide.alt || slide.title || '소개 영상'}
-                            allow="encrypted-media; picture-in-picture"
-                            allowFullScreen
-                          />
-                        ) : (
-                          <video src={slide.url} controls playsInline />
-                        )
-                      ) : (
-                        <div className="c-device-quote">
-                          <p>“{slide.description || resolvedProfile.tagline}”</p>
-                          <dl className="c-device-meta">
-                            <div>
-                              <dt>기반</dt>
-                              <dd>{resolvedProfile.location}</dd>
-                            </div>
-                            <div>
-                              <dt>공개 아카이브</dt>
-                              <dd>실무 도구 {projectCount}종</dd>
-                            </div>
-                          </dl>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="c-device-controls">
-                <div className="c-device-tabs" role="tablist" aria-label="스튜디오 화면 전환">
-                  {slides.map((s, idx) => (
-                    <button
-                      key={s.id || idx}
-                      type="button"
-                      role="tab"
-                      aria-selected={deviceIdx === idx}
-                      className={deviceIdx === idx ? 'is-active' : ''}
-                      onClick={() => setDeviceIdx(idx)}
-                    >
-                      {TAB_NAMES[idx] || `0${idx + 1}`}
-                    </button>
-                  ))}
-                </div>
-                <span style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
-                  {String(deviceIdx + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
-                </span>
-              </div>
-            </aside>
+              ))}
+            </div>
           </div>
         </div>
       </section>

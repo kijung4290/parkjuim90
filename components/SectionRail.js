@@ -3,22 +3,22 @@
 import { useEffect, useState } from 'react';
 
 const RAIL_SECTIONS = [
-  { id: 'intro', label: '소개' },
-  { id: 'highlight', label: '핵심' },
-  { id: 'academy', label: '교육 · 컨설팅' },
-  { id: 'about', label: '철학' },
-  { id: 'featured-tools', label: '대표 도구' },
-  { id: 'tools', label: '전체 도구' },
-  { id: 'experience', label: '이력' },
-  { id: 'notes', label: '기록소' },
-  { id: 'contact', label: '문의' },
+  { id: 'intro', label: '01 CINEMA' },
+  { id: 'highlight', label: '02 MANIFESTO' },
+  { id: 'academy', label: '03 PRACTICES' },
+  { id: 'featured-tools', label: '04 LIVE DESK' },
+  { id: 'tools', label: '05 ARCHIVE' },
+  { id: 'exp-mask', label: '06 FIELD' },
+  { id: 'experience', label: '07 LEDGER' },
+  { id: 'notes', label: '08 JOURNAL' },
+  { id: 'contact', label: '09 CONTACT' },
 ];
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 export default function SectionRail() {
   const [activeId, setActiveId] = useState('intro');
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
     const prefersReduced =
@@ -32,6 +32,7 @@ export default function SectionRail() {
     const computeTargets = () => {
       const vh = window.innerHeight || 800;
       let needsAnotherFrame = false;
+      let heroProgress = 0;
 
       // 1. Sticky scroll-scrubbed tracks (progress 0 -> 1 across sticky travel)
       const tracks = document.querySelectorAll('[data-scrub-track]');
@@ -49,10 +50,17 @@ export default function SectionRail() {
 
         el.style.setProperty('--p', settled.toFixed(4));
         if (key === 'intro') {
-          el.style.setProperty('--hero-p', settled.toFixed(4));
+          heroProgress = settled;
         }
 
-        // Scrub any direct HTML5 video inside the track frame-by-frame
+        // Scrub horizontal monograph rail if present inside this track
+        const hRail = el.querySelector('[data-hrail]');
+        if (hRail && window.innerWidth > 900) {
+          const maxShift = Math.max(0, hRail.scrollWidth - window.innerWidth + 48);
+          hRail.style.transform = `translate3d(${-(settled * maxShift).toFixed(1)}px, 0, 0)`;
+        }
+
+        // Scrub direct HTML5 video inside the track frame-by-frame
         const scrubVideo = el.querySelector('video[data-scrub-video]');
         if (scrubVideo && Number.isFinite(scrubVideo.duration) && scrubVideo.duration > 0) {
           const desiredTime = settled * scrubVideo.duration;
@@ -61,7 +69,6 @@ export default function SectionRail() {
           }
         }
 
-        // Notify listeners that want discrete chapter indices from smooth scroll
         window.dispatchEvent(
           new CustomEvent('smartworklab:scrub', {
             detail: { id: key, progress: settled },
@@ -69,28 +76,25 @@ export default function SectionRail() {
         );
       });
 
-      // 2. Viewport-pass scrub elements (0 as top enters viewport -> 1 as bottom passes middle)
-      const passEls = document.querySelectorAll('[data-scrub-pass]');
-      passEls.forEach((el) => {
-        const key = `pass:${el.id || el.dataset.scrubPass}`;
-        const rect = el.getBoundingClientRect();
-        const start = vh * 0.92;
-        const end = vh * 0.18;
-        const target = clamp01((start - rect.top) / Math.max(start - end, 1));
+      // 2. Manifesto word-by-word scroll illumination
+      const manifesto = document.getElementById('highlight');
+      if (manifesto) {
+        const words = manifesto.querySelectorAll('.ed-manifesto-word');
+        if (words.length > 0) {
+          const mRect = manifesto.getBoundingClientRect();
+          const mProg = clamp01((vh * 0.86 - mRect.top) / Math.max(vh * 0.72, 1));
+          const litCount = prefersReduced ? words.length : Math.floor(mProg * (words.length + 1));
+          words.forEach((wordEl, idx) => {
+            wordEl.classList.toggle('is-lit', idx < litCount);
+          });
+        }
+      }
 
-        const prev = smoothed.has(key) ? smoothed.get(key) : target;
-        const next = prefersReduced ? target : prev + (target - prev) * 0.16;
-        const settled = Math.abs(target - next) < 0.0008 ? target : next;
-        smoothed.set(key, settled);
-        if (settled !== target) needsAnotherFrame = true;
-
-        el.style.setProperty('--pass', settled.toFixed(4));
-      });
-
-      // 3. Left rail active tick & dark-surface auto-inversion
+      // 3. Left rail active chapter, ambient page theme, and dark-surface inversion
       const midY = vh * 0.45;
       let current = RAIL_SECTIONS[0].id;
-      let dark = false;
+      let dark = heroProgress > 0.14 && heroProgress < 0.99;
+      let theme = 'paper';
 
       for (const item of RAIL_SECTIONS) {
         const el = document.getElementById(item.id);
@@ -98,12 +102,22 @@ export default function SectionRail() {
         const rect = el.getBoundingClientRect();
         if (rect.top <= midY && rect.bottom >= midY * 0.25) {
           current = item.id;
-          dark = Boolean(el.closest('[data-rail-theme="dark"]'));
+          const tz = el.dataset.themeZone || el.closest('[data-theme-zone]')?.dataset.themeZone || 'paper';
+          theme = tz;
+          if (item.id !== 'intro') {
+            dark = tz === 'ink' || Boolean(el.closest('[data-rail-theme="dark"]'));
+          }
         }
       }
 
+      const rootSite = document.querySelector('.public-site');
+      if (rootSite) rootSite.dataset.theme = theme;
+
       setActiveId(current);
       setIsDark(dark);
+      window.dispatchEvent(
+        new CustomEvent('smartworklab:theme', { detail: { isDark: dark, theme, activeId: current } }),
+      );
 
       if (needsAnotherFrame) {
         rafId = window.requestAnimationFrame(computeTargets);
@@ -128,17 +142,17 @@ export default function SectionRail() {
   }, []);
 
   return (
-    <nav className={`c-rail${isDark ? ' is-dark' : ''}`} aria-label="콘텐츠 탐색">
+    <nav className={`ed-chapter-rail${isDark ? ' is-dark' : ''}`} aria-label="콘텐츠 탐색">
       {RAIL_SECTIONS.map((item) => (
         <a
           key={item.id}
           href={`#${item.id}`}
-          className={`c-rail__item${activeId === item.id ? ' is-active' : ''}`}
+          className={`ed-chapter-rail__item${activeId === item.id ? ' is-active' : ''}`}
           aria-label={item.label}
           aria-current={activeId === item.id ? 'location' : undefined}
         >
-          <span className="c-rail__tick" />
-          <span className="c-rail__label">{item.label}</span>
+          <span className="ed-chapter-rail__tick" />
+          <span className="ed-chapter-rail__label">{item.label}</span>
         </a>
       ))}
     </nav>

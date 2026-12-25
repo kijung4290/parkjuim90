@@ -1,70 +1,107 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
 import { DEFAULT_FIELD_SCENES } from '@/lib/defaults';
 
 export default function ExperienceSection({ experiences = [], fieldScenes = [] }) {
+  const [maskScene, setMaskScene] = useState(0);
+
+  const portalScenes = useMemo(
+    () =>
+      DEFAULT_FIELD_SCENES.map((fallback, idx) => {
+        const entry = Array.isArray(fieldScenes) ? fieldScenes[idx] : null;
+        const url = typeof entry?.url === 'string' && entry.url.trim() ? entry.url.trim() : fallback.url;
+        const caption =
+          typeof entry?.caption === 'string' && entry.caption.trim()
+            ? entry.caption.trim()
+            : fallback.caption;
+        return {
+          id: entry?.id || fallback.id,
+          url,
+          caption,
+        };
+      }),
+    [fieldScenes],
+  );
+
+  useEffect(() => {
+    const onScrub = (event) => {
+      if (event.detail?.id !== 'exp-mask') return;
+      const p = event.detail.progress || 0;
+      setMaskScene(p < 0.36 ? 0 : p < 0.72 ? 1 : 2);
+    };
+    window.addEventListener('smartworklab:scrub', onScrub);
+    return () => window.removeEventListener('smartworklab:scrub', onScrub);
+  }, []);
+
   if (experiences.length === 0) return null;
 
-  const portalScenes = DEFAULT_FIELD_SCENES.map((fallback, idx) => {
-    const entry = Array.isArray(fieldScenes) ? fieldScenes[idx] : null;
-    const url = typeof entry?.url === 'string' && entry.url.trim() ? entry.url.trim() : fallback.url;
-    return {
-      id: entry?.id || fallback.id,
-      url,
-      caption: entry?.caption || fallback.caption,
-    };
-  });
-
   return (
-    <div id="experience">
-      {/* Scroll-Scrubbed Expanding Portal ("현장 [Portal] 변화" -> Full Cinema Frame) */}
-      <div className="c-mask-track" id="exp-mask" data-scrub-track="exp-mask" aria-hidden="true">
-        <div className="c-mask-sticky">
-          <div className="c-mask-row">
-            <span className="c-mask-word c-mask-word--left">현장</span>
-            <div className="c-mask-portal">
+    <>
+      {/* 6. Kinetic Split-Mask Interlude ("현장 [Portal] 변화") */}
+      <section
+        className="ed-mask-track"
+        id="exp-mask"
+        data-scrub-track="exp-mask"
+        data-theme-zone="ink"
+        data-rail-theme="dark"
+        aria-label="현장의 변화 시네마 컷"
+      >
+        <div className="ed-mask-sticky">
+          <div className="ed-mask-stage">
+            <div className="ed-mask-word ed-mask-word--l">현장</div>
+            <div className="ed-mask-portal" aria-hidden="true">
               {portalScenes.map((scene, idx) => (
                 <img
                   key={`${scene.id}-${idx}`}
-                  className={`c-mask-slide c-mask-slide--${idx + 1}`}
+                  className={`ed-mask-img--${idx}`}
                   src={scene.url}
                   alt=""
                   loading="lazy"
                 />
               ))}
-              <div className="c-mask-overlay">
-                <small>FROM FIELD TO SYSTEM</small>
-                <strong>현장에서 직접 부딪히며<br />만들어 온 변화의 시간</strong>
-              </div>
             </div>
-            <span className="c-mask-word c-mask-word--right">변화</span>
+            <div className="ed-mask-word ed-mask-word--r">변화</div>
+          </div>
+
+          <div className="ed-mask-caption" aria-hidden="true">
+            FIELD 0{maskScene + 1} / 03 · {portalScenes[maskScene]?.caption || '현장에서 만들어 온 변화의 시간'}
           </div>
         </div>
-      </div>
+      </section>
 
-      <section className="c-cv-section" aria-labelledby="experience-title">
-        <div className="container">
-          <div className="c-cv-grid" data-reveal>
-            <div className="c-cv-rail">
-              <span className="c-eyebrow">EXPERIENCE</span>
-              <h2 className="c-title" id="experience-title" style={{ fontSize: 'clamp(1.7rem, 3vw, 2.3rem)' }}>
-                직접 부딪히며<br />쌓아온 기록
+      {/* 7A. Sticky-Spine Career Ledger */}
+      <section
+        className="ed-ledger"
+        id="experience"
+        data-theme-zone="warm"
+        aria-labelledby="experience-title"
+      >
+        <div className="ed-frame">
+          <div className="ed-ledger__layout">
+            <aside className="ed-ledger__spine">
+              <span className="ed-mono" style={{ color: 'var(--accent)' }}>06 / CAREER LEDGER</span>
+              <h2 id="experience-title">
+                현장에서 쌓은<br />
+                10년의 <span className="serif-it">Track.</span>
               </h2>
-              <p className="c-sub" style={{ fontSize: '0.94rem' }}>
-                사회복지 실천과 외부 강의, 정보화 실무를 거치며 축적한 시간입니다.
+              <p>
+                강의장, 복지관 사례관리실, 그리고 코드 에디터 사이를 오가며 쌓아온 실천과 협업의 기록입니다.
               </p>
-            </div>
+            </aside>
 
-            <div className="c-cv-list" role="list" aria-label="경력 사항">
+            <div className="ed-ledger__rows" role="list" aria-label="경력 사항">
               {experiences.map((exp, idx) => (
-                <article className="c-cv-row" role="listitem" key={exp.id || `${exp.company}-${idx}`}>
-                  <div className="c-cv-period">{exp.period}</div>
-                  <div className="c-cv-org">
-                    <strong>{exp.company}</strong>
-                    <span>{exp.role}</span>
-                  </div>
-                  <div className="c-cv-body">
-                    <p>{exp.description}</p>
+                <article className="ed-ledger__row" role="listitem" key={exp.id || `${exp.company}-${idx}`}>
+                  <div className="ed-ledger__period">{exp.period}</div>
+                  <div>
+                    <div className="ed-ledger__company">
+                      {exp.company}
+                      {exp.role && <span className="ed-ledger__role">{exp.role}</span>}
+                    </div>
+                    <p className="ed-ledger__desc">{exp.description}</p>
                     {exp.tags?.length > 0 && (
-                      <p className="c-cv-tags">{exp.tags.join(' · ')}</p>
+                      <div className="ed-ledger__tags">{exp.tags.join('  /  ')}</div>
                     )}
                   </div>
                 </article>
@@ -73,6 +110,6 @@ export default function ExperienceSection({ experiences = [], fieldScenes = [] }
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
 }
